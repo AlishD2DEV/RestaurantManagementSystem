@@ -1,0 +1,318 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Enums and fixed-precision decimals stay plain strings / floats so the
+// application code keeps working unchanged:
+//   role          -> "ADMIN" | "WAITER" | "USER"
+//   discountType  -> "Exact" | "Percentage"
+//   table.status  -> "AVAILABLE" | "OCCUPIED" | "RESERVED"
+//   order.status  -> "OPEN" | "IN_PROGRESS" | "SERVED" | "CLOSED" | "CANCELLED"
+model User {
+  id    String     @id @default(cuid())
+  email String
+  username  String
+  password String
+  role String @default("USER")
+  /// Set on WAITER accounts: the id of the admin (owner) whose shop data the
+  /// waiter works with. NULL for owners themselves. Staff scope = ownerId ?? id.
+  ownerId String?
+  categories Category[]
+  products Product[]
+  bills Bill[]
+  waiterBills Bill[] @relation("WaiterBills")
+  offers Offer[]
+  chatProposals ChatProposal[]
+  diningTables DiningTable[]
+  orders Order[]
+  waiterOrders Order[] @relation("WaiterOrders")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+/// A physical restaurant table. Scoped per owner (userId), like every other
+/// business table here. `status` is maintained by the order module: opening an
+/// order on a table flips it to OCCUPIED, paying the bill frees it.
+model DiningTable {
+  id       String @id @default(cuid())
+  /// Table number shown on the card (1, 2, 3, ...), unique per owner.
+  number   Int
+  capacity Int    @default(4)
+  /// "AVAILABLE" | "OCCUPIED" | "RESERVED"
+  status   String @default("AVAILABLE")
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders   Order[]
+  bills    Bill[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, number])
+  @@index([userId, status])
+}
+
+/// An open table order (not a payment). Lifecycle timestamps are the core of
+/// the admin tracking: orderedAt -> startedAt -> servedAt -> closedAt/paidAt.
+model Order {
+  id String @id @default(cuid())
+  /// Assigned by the service as a running counter (same pattern as billNumber).
+  orderNumber Int @unique
+  tableId     String
+  table       DiningTable @relation(fields: [tableId], references: [id], onDelete: Restrict)
+  /// The user who created the order (usually the waiter taking it).
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The waiter serving the order. Set when the order starts (or at creation).
+  waiterId    String?
+  waiter      User?       @relation("WaiterOrders", fields: [waiterId], references: [id], onDelete: SetNull)
+  /// "OPEN" | "IN_PROGRESS" | "SERVED" | "CLOSED" | "CANCELLED"
+  status      String      @default("OPEN")
+  notes       String?
+  /// Sum of item totals at the time of the last item change.
+  total       Float       @default(0)
+
+  // --- time tracking (admin dashboards read these) ---
+  /// When the order was placed.
+  orderedAt   DateTime    @default(now())
+  /// When the kitchen started working on it.
+  startedAt   DateTime?
+  /// When the food was served to the table.
+  servedAt    DateTime?
+  /// When the table was closed (guests left / order finished).
+  closedAt    DateTime?
+  /// When the order was paid (set together with the Bill).
+  paidAt      DateTime?
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  items       OrderItem[]
+  bill        Bill?
+
+  @@index([userId, createdAt])
+  @@index([tableId, status])
+  @@index([waiterId])
+  @@index([status])
+}
+
+/// A line of an order. Same shape as BillItem so pricing logic can be reused.
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batchId   String
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  quantity  Float
+  unitPrice Float
+  total     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([batchId])
+}
+
+model Category {
+  id    String     @id @default(cuid())
+  name  String
+  shortName String
+  active    Boolean   @default(true)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products Product[]
+  offers Offer[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt 
+  @@unique([userId, name])
+  @@unique([userId, shortName])
+}
+
+model Product {
+  id         String     @id @default(cuid())
+  name       String
+  shortName  String
+  // Display image path for the product card and picker. Nullable so legacy
+  // rows (created before images were added) still work.
+  image      String?
+  // Alternative to `image`: a lucide icon slug (e.g. "milk") shown when the
+  // product has no picture. The form keeps image and icon mutually exclusive.
+  icon       String?
+  // The product's own discount, applied to its cart line at billing.
+  // discountType is "Exact" | "Percentage", both optional.
+  discountType String?
+  discount   Float?
+  active    Boolean   @default(true)
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  batches    Batch[]
+  billItems  BillItem[]
+  orderItems OrderItem[]
+  offerLinks OfferProduct[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  @@unique([userId, name])
+  @@unique([userId, shortName])
+  @@index([categoryId])
+}
+model Batch {
+  id          String     @id @default(cuid())
+  batchNumber String
+  costPrice   Float
+  price       Float
+  quantity    Float      
+  productId   String
+  active    Boolean   @default(true)
+  product     Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  billItems   BillItem[]
+  orderItems  OrderItem[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([productId, batchNumber])
+}
+model Bill {
+  id              String        @id @default(cuid())
+  // The bill number is assigned by the service (a per-user running counter)
+  // instead of by the database.
+  billNumber      Int           @unique
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The table this bill was run for (NULL for walk-in/counter sales).
+  tableId         String?
+  table           DiningTable?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  /// The order this bill settles (NULL for direct counter bills).
+  orderId         String?       @unique
+  order           Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  /// The waiter who served it (for per-waiter admin reports).
+  waiterId        String?
+  waiter          User?         @relation("WaiterBills", fields: [waiterId], references: [id], onDelete: SetNull)
+  billItems       BillItem[]
+  total           Float @default(0)
+  discountType    String
+  discount        Float @default(0)
+  finalBillAmount Float @default(0)
+  /// When payment was taken.
+  paidAt          DateTime @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  @@index([userId, createdAt])
+  @@index([waiterId, createdAt])
+}
+
+model BillItem {
+  id        String   @id @default(cuid())
+  billId    String
+  bill      Bill     @relation(fields: [billId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  batchId   String
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  quantity Float
+  unitPrice Float
+  total     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([billId])
+  @@index([productId])
+  @@index([batchId])
+}
+
+/// A discount rule that is applied automatically to the cart at billing.
+///
+/// An offer targets either a category, a set of products, or both. When a
+/// line is covered by more than one offer, the one with the largest
+/// discount wins.
+model Offer {
+  id            String         @id @default(cuid())
+  name          String
+  description   String?
+  discountType  String
+  discountValue Float
+  /// When set, every product in this category is covered.
+  categoryId    String?
+  category      Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  active        Boolean        @default(true)
+  startDate     DateTime?
+  endDate       DateTime?
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products      OfferProduct[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([userId, active])
+  @@index([categoryId])
+}
+
+/// The products an offer applies to.
+model OfferProduct {
+  id        String  @id @default(cuid())
+  offerId   String
+  offer     Offer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([offerId, productId])
+  @@index([productId])
+}
+
+/// A change the chat assistant wants to make. Nothing is ever written to the
+/// business tables until the owner confirms the proposal, and only through the
+/// existing services (so every rule still applies).
+model ChatProposal {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// What is being changed: create_products | create_category | update_product |
+  /// update_category | create_offer | update_offer | add_batch | update_batch
+  type      String
+  /// The exact payload the confirm endpoint re-validates with the module's zod
+  /// validator. Never trusted before that re-validation.
+  payload   Json
+  /// pending | confirmed | cancelled | expired
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+
+  @@index([userId, status])
+  @@index([expiresAt])
+}
+
+/// One chunk of the help knowledge base (a markdown heading section), searched
+/// with PostgreSQL full-text search. The tsvector column is generated from
+/// title + content by the migration, so writing those two keeps it in sync.
+model ChatKnowledge {
+  id          String   @id @default(cuid())
+  /// Stable id of the chunk: "<file slug>#<heading anchor>"
+  slug        String   @unique
+  title       String
+  content     String
+  /// Which markdown file the chunk came from (e.g. "billing.md").
+  source      String
+  /// sha256 of source+title+content: unchanged chunks are skipped on sync.
+  contentHash String
+  updatedAt   DateTime @updatedAt
+
+  searchVector Unsupported("tsvector")?
+
+  @@index([searchVector], type: Gin, map: "chat_knowledge_search_vector_idx")
+  @@index([source])
+}

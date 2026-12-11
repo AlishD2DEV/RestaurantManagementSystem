@@ -1,0 +1,539 @@
+// dashboard/service.ts
+import { prismaMain } from "@/lib/prismaClient";
+import { Prisma } from "@/generated/prisma/client";
+import { round2 } from "@/utils/discounts";
+import { LOW_STOCK_THRESHOLD } from "@/constants/constant";
+import { calculateSkipAndTake } from "@/utils/queryFilters";
+import { resolveSellingPrice } from "@/utils/pricing";
+import { sellableProduct } from "@/utils/activeStatus";
+/**
+ * The numbers behind the dashboard.
+ *
+ * Everything here is scoped to one user, and everything is computed from
+ * the bills — the source of truth for what was actually sold.
+ */
+
+const startOfDay = (d: Date) => {
+  const copy = new Date(d);
+  copy.setHours(0, 0, 0, 0);
+  return copy;
+};
+
+const endOfDay = (d: Date) => {
+  const copy = new Date(d);
+  copy.setHours(23, 59, 59, 999);
+  return copy;
+};
+
+const addDays = (d: Date, days: number) => {
+  const copy = new Date(d);
+  copy.setDate(copy.getDate() + days);
+  return copy;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Local calendar day as YYYY-MM-DD (never goes through UTC, so no off-by-one). */
+const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** An inclusive window: `from` is 00:00:00.000 of the first day, `to` is 23:59:59.999 of the last. */
+export type T_DateWindow = { from: Date; to: Date };
+
+const MAX_WINDOW_DAYS = 366 * 5;
+
+const parseLocalDay = (raw: string): Date | null => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const [y, m, d] = raw.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  // Reject things like 2026-02-31 that JS would silently roll over.
+  if (
+    date.getFullYear() !== y ||
+    date.getMonth() !== m - 1 ||
+    date.getDate() !== d
+  )
+    return null;
+  return date;
+};
+
+/**
+ * Reads ?from=YYYY-MM-DD&to=YYYY-MM-DD from the query string.
+ * Returns undefined when neither is given (= all time / the default window).
+ * Throws a message string the controller turns into a 400.
+ */
+export const parseDateWindow = (
+  rawFrom: unknown,
+  rawTo: unknown,
+): T_DateWindow | undefined => {
+  const f = typeof rawFrom === "string" ? rawFrom.trim() : "";
+  const t = typeof rawTo === "string" ? rawTo.trim() : "";
+  if (!f && !t) return undefined;
+  if (!f || !t)
+    throw new Error("Both 'from' and 'to' are required (YYYY-MM-DD)");
+
+  const from = parseLocalDay(f);
+  const to = parseLocalDay(t);
+  if (!from || !to)
+    throw new Error("Dates must be valid and formatted as YYYY-MM-DD");
+
+  const [first, last] = from <= to ? [from, to] : [to, from];
+  const days = Math.round((last.getTime() - first.getTime()) / DAY_MS) + 1;
+  if (days > MAX_WINDOW_DAYS) throw new Error("Date range is too large");
+
+  return { from: startOfDay(first), to: endOfDay(last) };
+};
+
+/** The revenue and bill count of one day. */
+export type T_DailyPoint = {
+  date: string;
+  revenue: number;
+  bills: number;
+};
+
+const billWhere = (userId: string, from?: Date, to?: Date) =>
+  ({
+    userId,
+    ...(from && to && { createdAt: { gte: from, lte: to } }),
+  }) satisfies Prisma.BillWhereInput;
+
+export const DashboardService = {
+  /**
+   * The headline numbers: today's takings, this month's takings and the
+   * totals for all time.
+   */
+
+  getSummary: async (userId: string) => {
+    const now = new Date();
+    const todayStart = startOfDay(now);
+    const todayEnd = endOfDay(now);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const [today, month, allTime] = await Promise.all([
+      prismaMain.bill.aggregate({
+        where: billWhere(userId, todayStart, todayEnd),
+        _sum: { finalBillAmount: true },
+        _count: true,
+      }),
+      prismaMain.bill.aggregate({
+        where: billWhere(userId, monthStart, todayEnd),
+        _sum: { finalBillAmount: true },
+        _count: true,
+      }),
+      prismaMain.bill.aggregate({
+        where: billWhere(userId),
+        _sum: { finalBillAmount: true },
+        _count: true,
+      }),
+    ]);
+
+    // Yesterday, for the day-on-day comparison.
+    const yesterday = await prismaMain.bill.aggregate({
+      where: billWhere(
+        userId,
+        startOfDay(addDays(now, -1)),
+        endOfDay(addDays(now, -1)),
+      ),
+      _sum: { finalBillAmount: true },
+      _count: true,
+    });
+
+    const todayRevenue = today._sum.finalBillAmount ?? 0;
+    const yesterdayRevenue = yesterday._sum.finalBillAmount ?? 0;
+
+    return {
+      today: {
+        revenue: round2(todayRevenue),
+        bills: today._count,
+      },
+      yesterday: {
+        revenue: round2(yesterdayRevenue),
+        bills: yesterday._count,
+      },
+      thisMonth: {
+        revenue: round2(month._sum.finalBillAmount ?? 0),
+        bills: month._count,
+      },
+      allTime: {
+        revenue: round2(allTime._sum.finalBillAmount ?? 0),
+        bills: allTime._count,
+        avgBillValue: round2(
+          (allTime._sum.finalBillAmount ?? 0) / (allTime._count || 1),
+        ),
+      },
+      // How today compares with yesterday, as a percentage.
+      changeVsYesterday:
+        yesterdayRevenue > 0
+          ? round2(((todayRevenue - yesterdayRevenue) / yesterdayRevenue) * 100)
+          : null,
+    };
+  },
+
+  /**
+   * Revenue over time.
+   *
+   * The range decides the bucket size: "day" gives one point per day,
+   * "week" one per week, "month" one per month.
+   */
+  getRevenueTrend: async (
+    userId: string,
+    range: "day" | "week" | "month" = "day",
+    window?: T_DateWindow,
+  ) => {
+    const now = new Date();
+
+    // A picked window wins; otherwise fall back to the last 30 / 84 / 365 days.
+    let from: Date;
+    let to: Date;
+    let days: number;
+    if (window) {
+      from = startOfDay(window.from);
+      to = endOfDay(window.to);
+      days =
+        Math.round(
+          (startOfDay(window.to).getTime() - from.getTime()) / DAY_MS,
+        ) + 1;
+    } else {
+      days = range === "day" ? 30 : range === "week" ? 84 : 365;
+      from = startOfDay(addDays(startOfDay(now), -(days - 1)));
+      to = endOfDay(now);
+    }
+
+    const bills = await prismaMain.bill.findMany({
+      where: billWhere(userId, from, to),
+      select: { createdAt: true, finalBillAmount: true },
+      orderBy: { createdAt: "asc" },
+    });
+
+    // One bucket per day, then folded into weeks or months.
+    const buckets = new Map<string, T_DailyPoint>();
+
+    for (let i = 0; i < days; i++) {
+      const day = addDays(from, i);
+      const key = dayKey(day);
+      buckets.set(key, { date: key, revenue: 0, bills: 0 });
+    }
+
+    for (const bill of bills) {
+      const bucket = buckets.get(dayKey(bill.createdAt));
+      if (!bucket) continue;
+      bucket.revenue += bill.finalBillAmount;
+      bucket.bills += 1;
+    }
+
+    const daily = [...buckets.values()].map((point) => ({
+      ...point,
+      revenue: round2(point.revenue),
+    }));
+
+    if (range === "day") return daily;
+
+    // Fold the daily points into weeks or months.
+    const grouped = new Map<string, T_DailyPoint>();
+
+    for (const point of daily) {
+      const date = new Date(`${point.date}T00:00:00`);
+      let key: string;
+
+      if (range === "week") {
+        // Weeks start on Monday.
+        const day = (date.getDay() + 6) % 7;
+        const monday = addDays(date, -day);
+        key = dayKey(monday); // not toISOString(): that is UTC and shifts the day in UTC+ zones
+      } else {
+        key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      }
+
+      const bucket = grouped.get(key) ?? { date: key, revenue: 0, bills: 0 };
+      bucket.revenue += point.revenue;
+      bucket.bills += point.bills;
+      grouped.set(key, bucket);
+    }
+
+    return [...grouped.values()].map((point) => ({
+      ...point,
+      revenue: round2(point.revenue),
+    }));
+  },
+
+  /**
+   * Revenue split per category.
+   *
+   * A bill can hold lines from several categories, so each line's share of
+   * the bill is counted against its own category.
+   */
+  getSalesByCategory: async (userId: string, window?: T_DateWindow) => {
+    const items = await prismaMain.billItem.findMany({
+      where: { bill: billWhere(userId, window?.from, window?.to) },
+      select: {
+        total: true,
+        product: {
+          select: { category: { select: { id: true, name: true } } },
+        },
+      },
+    });
+
+    const byCategory = new Map<
+      string,
+      { id: string; name: string; revenue: number; units: number }
+    >();
+
+    for (const item of items) {
+      const category = item.product.category;
+      if (!category) continue;
+
+      const bucket = byCategory.get(category.id) ?? {
+        id: category.id,
+        name: category.name,
+        revenue: 0,
+        units: 0,
+      };
+      bucket.revenue += item.total;
+      byCategory.set(category.id, bucket);
+    }
+
+    const rows = [...byCategory.values()]
+      .map((row) => ({ ...row, revenue: round2(row.revenue) }))
+      .sort((a, b) => b.revenue - a.revenue);
+
+    const totalRevenue = rows.reduce((sum, row) => sum + row.revenue, 0);
+
+    return rows.map((row) => ({
+      ...row,
+      share: totalRevenue > 0 ? round2((row.revenue / totalRevenue) * 100) : 0,
+    }));
+  },
+
+  /**
+   * Gross profit and margin.
+   *
+   * The cost price lives on the batch a sale was drawn from, so profit is
+   * only known for the lines that still name their batch.
+   */
+  getProfitAndMargin: async (userId: string, window?: T_DateWindow) => {
+    const items = await prismaMain.billItem.findMany({
+      where: { bill: billWhere(userId, window?.from, window?.to) },
+      select: {
+        quantity: true,
+        total: true,
+        batch: { select: { costPrice: true } },
+      },
+    });
+
+    let revenue = 0;
+    let cost = 0;
+
+    for (const item of items) {
+      revenue += item.total;
+      cost += item.batch.costPrice * item.quantity;
+    }
+
+    const profit = revenue - cost;
+
+    return {
+      revenue: round2(revenue),
+      cost: round2(cost),
+      profit: round2(profit),
+      margin: revenue > 0 ? round2((profit / revenue) * 100) : 0,
+    };
+  },
+
+  /**
+   * Bill count per hour of the day, so the peak selling hours stand out.
+   */
+  getSalesByHour: async (userId: string, window?: T_DateWindow) => {
+    const bills = await prismaMain.bill.findMany({
+      where: billWhere(userId, window?.from, window?.to),
+      select: { createdAt: true, finalBillAmount: true },
+    });
+
+    const hours = Array.from({ length: 24 }, (_, hour) => ({
+      hour,
+      bills: 0,
+      revenue: 0,
+    }));
+
+    for (const bill of bills) {
+      const bucket = hours[bill.createdAt.getHours()];
+      bucket.bills += 1;
+      bucket.revenue += bill.finalBillAmount;
+    }
+
+    return hours.map((bucket) => ({
+      ...bucket,
+      revenue: round2(bucket.revenue),
+    }));
+  },
+
+  /**
+   * The seasonal picture: which products sell best in which month.
+   *
+   * A product is seasonal when its sales are concentrated in a few
+   * months — the months it is sold in most are its "season".
+   */
+  getSeasonalProducts: async (userId: string) => {
+    const items = await prismaMain.billItem.findMany({
+      where: { bill: { userId } },
+      select: {
+        quantity: true,
+        total: true,
+        bill: { select: { createdAt: true } },
+        product: { select: { id: true, name: true, shortName: true } },
+      },
+    });
+
+    // Units sold per product per month of the year.
+    const byProduct = new Map<
+      string,
+      {
+        id: string;
+        name: string;
+        shortName: string;
+        months: number[];
+        revenue: number;
+      }
+    >();
+
+    for (const item of items) {
+      const month = item.bill.createdAt.getMonth();
+      const entry = byProduct.get(item.product.id) ?? {
+        id: item.product.id,
+        name: item.product.name,
+        shortName: item.product.shortName,
+        months: Array(12).fill(0) as number[],
+        revenue: 0,
+      };
+
+      entry.months[month] += item.quantity;
+      entry.revenue += item.total;
+      byProduct.set(item.product.id, entry);
+    }
+
+    return [...byProduct.values()]
+      .map((entry) => {
+        const total = entry.months.reduce((sum, count) => sum + count, 0);
+        const peakMonth = entry.months.indexOf(Math.max(...entry.months));
+
+        // A product is seasonal when most of its sales fall in one month.
+        const peakShare = total > 0 ? Math.max(...entry.months) / total : 0;
+
+        return {
+          id: entry.id,
+          name: entry.name,
+          shortName: entry.shortName,
+          totalUnitsSold: total,
+          revenue: round2(entry.revenue),
+          peakMonth,
+          peakMonthUnits: entry.months[peakMonth],
+          peakShare: round2(peakShare * 100),
+          monthlyUnits: entry.months,
+          isSeasonal: peakShare >= 0.6 && total > 0,
+        };
+      })
+      .sort((a, b) => b.totalUnitsSold - a.totalUnitsSold);
+  },
+
+  /**
+   * Products that need attention: out of stock, running low, or selling
+   * faster than they can be restocked.
+   */
+  getStockAlerts: async (userId: string) => {
+    const products = await prismaMain.product.findMany({
+      where: { userId, ...sellableProduct },
+      include: {
+        batches: { where: { active: true }, orderBy: { createdAt: "asc" } },
+      },
+      orderBy: { name: "asc" },
+    });
+
+    return products
+      .map((product) => {
+        const stock = product.batches.reduce(
+          (sum, batch) => sum + batch.quantity,
+          0,
+        );
+        return {
+          id: product.id,
+          name: product.name,
+          shortName: product.shortName,
+          quantity: stock,
+          price: resolveSellingPrice(product.batches),
+          batchCount: product.batches.length,
+        };
+      })
+      .filter((product) => product.quantity <= LOW_STOCK_THRESHOLD);
+  },
+
+  /**
+   * The products that sold the most units.
+   *
+   * Ranked by units rather than revenue, so the answer is "what moves off
+   * the shelf fastest" rather than "what brings in the most money".
+   */
+  getBestSellers: async (userId: string, page: number, limit: number) => {
+    const { skip, take } = calculateSkipAndTake(page || 1, limit || 5);
+
+    const items = await prismaMain.billItem.findMany({
+      where: { bill: { userId } },
+      select: {
+        quantity: true,
+        total: true,
+        product: {
+          select: {
+            id: true,
+            name: true,
+            shortName: true,
+            batches: { select: { price: true, quantity: true } },
+          },
+        },
+      },
+    });
+
+    const byProduct = new Map<
+      string,
+      {
+        productId: string;
+        name: string;
+        shortName: string;
+        price: number;
+        totalQuantitySold: number;
+        revenue: number;
+      }
+    >();
+
+    for (const item of items) {
+      const product = item.product;
+      const entry = byProduct.get(product.id) ?? {
+        productId: product.id,
+        name: product.name,
+        shortName: product.shortName,
+        price: resolveSellingPrice(product.batches),
+        totalQuantitySold: 0,
+        revenue: 0,
+      };
+      entry.totalQuantitySold += item.quantity;
+      entry.revenue += item.total;
+      byProduct.set(product.id, entry);
+    }
+
+    const sorted = [...byProduct.values()].sort(
+      (a, b) => b.totalQuantitySold - a.totalQuantitySold,
+    );
+
+    // A limit of -1 means "everything", which leaves `take` undefined.
+    const takeCount = take ?? sorted.length;
+
+    return {
+      bestSellers: sorted.slice(skip, skip + takeCount).map((entry) => ({
+        ...entry,
+        product: {
+          id: entry.productId,
+          name: entry.name,
+          shortName: entry.shortName,
+          price: entry.price,
+        },
+        revenue: round2(entry.revenue),
+      })),
+      pagination: { page, limit, total: sorted.length },
+    };
+  },
+};

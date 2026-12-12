@@ -59,11 +59,11 @@ export function BestSellersCard({ className }: { className?: string }) {
       rows={rows}
       total={total}
       summary={`Top ${rows.length} by units sold`}
-      viewAllTitle="Best selling products"
+      viewAllTitle="Best selling items"
       viewAll={<BestSellersAll />}
       badge="All time"
       emptyTitle="No sales yet"
-      emptyDescription="Your best selling products will appear here."
+      emptyDescription="Your best selling items will appear here."
       className={className}
     />
   );

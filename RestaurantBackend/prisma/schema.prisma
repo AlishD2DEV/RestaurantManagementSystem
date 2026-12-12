@@ -114,8 +114,6 @@ model OrderItem {
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId String
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  batchId   String
-  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Restrict)
   quantity  Float
   unitPrice Float
   total     Float
@@ -124,7 +122,6 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
-  @@index([batchId])
 }
 
 model Category {
@@ -157,11 +154,17 @@ model Product {
   discountType String?
   discount   Float?
   active    Boolean   @default(true)
+  /// Selling price per unit, charged on bills and orders.
+  price     Float     @default(0)
+  /// Purchase / cost price per unit, used for the profit reports.
+  costPrice Float     @default(0)
+  /// Units currently in stock. Decremented as items are sold and restored
+  /// when a bill or an order is cancelled.
+  quantity  Float     @default(0)
   userId     String
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   categoryId String
   category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  batches    Batch[]
   billItems  BillItem[]
   orderItems OrderItem[]
   offerLinks OfferProduct[]
@@ -170,22 +173,6 @@ model Product {
   @@unique([userId, name])
   @@unique([userId, shortName])
   @@index([categoryId])
-}
-model Batch {
-  id          String     @id @default(cuid())
-  batchNumber String
-  costPrice   Float
-  price       Float
-  quantity    Float      
-  productId   String
-  active    Boolean   @default(true)
-  product     Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
-  billItems   BillItem[]
-  orderItems  OrderItem[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-
-  @@unique([productId, batchNumber])
 }
 model Bill {
   id              String        @id @default(cuid())

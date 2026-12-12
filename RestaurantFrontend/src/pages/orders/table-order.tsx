@@ -251,7 +251,7 @@ const TableOrder = () => {
                 {order.waiter && <span>Waiter: {order.waiter.username}</span>}
               </>
             ) : (
-              <span>No active order — pick products to start one</span>
+              <span>No active order — pick items to start one</span>
             )}
           </p>
         </div>

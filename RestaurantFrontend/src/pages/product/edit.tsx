@@ -95,7 +95,7 @@ const EditProduct = () => {
   const updateProductMutation = useMutation({
     mutationFn: updateProduct,
     onSuccess: () => {
-      toast.success("Product updated successfully.");
+      toast.success("Item updated successfully.");
       qc.invalidateQueries({ queryKey: [QUERY_KEYS.PRODUCT_LIST] });
       qc.invalidateQueries({ queryKey: [QUERY_KEYS.PRODUCT, id] });
       return navigate("/product");
@@ -103,7 +103,7 @@ const EditProduct = () => {
     onError: (error: AxiosError<T_UseQueryError>) => {
       mapFieldsOnError(error, form.setError);
       return toast.error(
-        error.response?.data?.message ?? "Failed to update product.",
+        error.response?.data?.message ?? "Failed to update item.",
       );
     },
   });
@@ -113,12 +113,12 @@ const EditProduct = () => {
 
   return (
     <div className="p-5">
-      <title>Edit Product | Billing System</title>
+      <title>Edit Item | Billing System</title>
       <PageHeader
-        title="Edit Product"
+        title="Edit Item"
         breadCrumbItems={[
           { title: "Home", link: "/" },
-          { title: "Products", link: "/product" },
+          { title: "Items", link: "/product" },
           { title: "Edit", link: `/product/${id}` },
         ]}
       />

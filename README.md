@@ -1,6 +1,35 @@
 # RestaurantManagementSystem
 
+A restaurant management system with a React (Vite) frontend and an Express + Prisma + PostgreSQL backend.
 
+## Run it (development)
+
+Prerequisites: Node.js 20+, pnpm 10+ and a running PostgreSQL server.
+
+```bash
+pnpm setup   # first run only: installs deps, creates .env, the database and migrations
+pnpm dev     # starts backend and frontend together
+```
+
+Then open **http://localhost:5173** and log in with the seeded development admin:
+
+- Email: `admin@pos.local`
+- Password: `admin123`
+
+`pnpm dev` auto-runs `pnpm setup` on a fresh clone, so `pnpm dev` alone is enough.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Runs backend (:8000) and frontend (:5173) together |
+| `pnpm dev:backend` | Backend only (nodemon + tsx) |
+| `pnpm dev:frontend` | Frontend only (Vite) |
+| `pnpm build` | Builds the frontend into `RestaurantFrontend/dist` |
+| `pnpm test` | Runs the backend test suite |
+
+Configuration lives in `RestaurantBackend/.env` (created by `pnpm setup`). Change
+`DATABASE_URL` there to point at your PostgreSQL instance. To run the built
+frontend from the backend (single server, same origin), build it and set
+`FRONTEND_DIST` to the absolute path of `RestaurantFrontend/dist`.
 
 ## Getting started
 

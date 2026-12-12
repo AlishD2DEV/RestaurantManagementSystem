@@ -15,7 +15,7 @@ import {
 
 const TABLE_HEADS: T_TableHead[] = [
   { key: "batchNumber", headName: "Batch Number" },
-  { key: "product", headName: "Product" },
+  { key: "product", headName: "Item" },
   { key: "costPrice", headName: "Cost Price" },
   { key: "price", headName: "Price" },
   { key: "quantity", headName: "Quantity" },
@@ -111,7 +111,7 @@ const Batches = () => {
           })}
           isLoading={isLoading}
           onSearch={handleSearch}
-          searchPlaceholder="Search by batch number, product or category…"
+          searchPlaceholder="Search by batch number, item or category…"
           onEdit={(item) => `/batch/${item.id}`}
           statusFilter={status}
           onStatusFilterChange={(value) => {

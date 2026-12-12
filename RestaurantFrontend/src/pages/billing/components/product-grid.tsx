@@ -40,8 +40,8 @@ const ProductGrid = ({
         title="Error Occured"
         message={
           isSearching
-            ? "Something went wrong while searching products."
-            : "Something went wrong while fetching products. Please try again."
+            ? "Something went wrong while searching items."
+            : "Something went wrong while fetching items. Please try again."
         }
       />
     );

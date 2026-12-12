@@ -1,0 +1,5 @@
+# pnpm settings for this project (pnpm 10+ reads these from here).
+# `hoisted` avoids symlinks, which fail on some Windows setups.
+nodeLinker: hoisted
+verifyDepsBeforeRun: false
+strictDepBuilds: false

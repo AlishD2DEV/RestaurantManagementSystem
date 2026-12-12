@@ -48,7 +48,7 @@ export type T_ShowBillingItem = {
   productId: string;
   productName: string;
   categoryName: string;
-  /** Product image path, shown as a thumbnail in the cart. */
+  /** Item image path, shown as a thumbnail in the cart. */
   imageUrl?: string | null;
   /** lucide icon slug, used when there's no image. */
   icon?: string | null;

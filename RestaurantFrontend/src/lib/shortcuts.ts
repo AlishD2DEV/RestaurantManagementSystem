@@ -65,22 +65,22 @@ export const SHORTCUT_GROUPS: T_ShortcutGroup[] = [
         ],
         separator: "to",
         description:
-          "Go to Tables, Orders, Dashboard, Billing, Bills, Products, Categories",
+          "Go to Tables, Orders, Dashboard, Billing, Bills, Items, Categories",
       },
       {
         combos: [["Mod", "K"]],
-        description: "Open or close Chotu Assistant",
+        description: "Open or close Sous Assistant",
       },
     ],
   },
   {
     id: "lists",
     title: "List pages",
-    description: "Categories, Products, Batches and Offers.",
+    description: "Categories, Items, Batches and Offers.",
     shortcuts: [
       {
         combos: [["Alt", "N"]],
-        description: "Create a new category, product, batch or offer",
+        description: "Create a new category, item, batch or offer",
       },
     ],
   },
@@ -91,7 +91,7 @@ export const SHORTCUT_GROUPS: T_ShortcutGroup[] = [
     shortcuts: [
       {
         combos: [["/"]],
-        description: "Jump to the product search",
+        description: "Jump to the item search",
       },
       {
         combos: [["Left"], ["Right"]],
@@ -107,7 +107,7 @@ export const SHORTCUT_GROUPS: T_ShortcutGroup[] = [
       },
       {
         combos: [["Enter"], ["Space"]],
-        description: "Add the focused product to the bill",
+        description: "Add the focused item to the bill",
       },
     ],
   },

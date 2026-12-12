@@ -240,13 +240,13 @@ const OfferForm = ({
         name="productIds"
         render={() => (
           <div className="sm:col-span-2">
-            <FormLabel>Apply To Products</FormLabel>
+            <FormLabel>Apply To Items</FormLabel>
             <div className="mt-1 rounded-md border">
               <div className="flex items-center gap-2 border-b px-3">
                 <Search className="size-4 text-muted-foreground" />
                 <input
                   className="h-9 w-full bg-transparent text-sm outline-none"
-                  placeholder="Search products..."
+                  placeholder="Search items..."
                   value={productSearch}
                   onChange={(e) => setProductSearch(e.target.value)}
                 />
@@ -258,7 +258,7 @@ const OfferForm = ({
                 </p>
               ) : filteredProducts.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                  No products found.
+                  No items found.
                 </p>
               ) : (
                 <div className="max-h-56 overflow-y-auto">

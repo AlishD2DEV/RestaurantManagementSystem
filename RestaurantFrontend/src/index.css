@@ -1,141 +1,203 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/fira-code";
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
-
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.52 0.17 255);
-  --chart-2: oklch(0.65 0.12 200);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(0.9555 0.0555 96.1549);
+  --foreground: oklch(0.3441 0.0066 48.5229);
+  --card: oklch(0.9655 0.0394 100.8622);
+  --card-foreground: oklch(0.3441 0.0066 48.5229);
+  --popover: oklch(0.9655 0.0394 100.8622);
+  --popover-foreground: oklch(0.3441 0.0066 48.5229);
+  --primary: oklch(0.5126 0.1616 39.2968);
+  --primary-foreground: oklch(0.9555 0.0555 96.1549);
+  --secondary: oklch(0.6176 0.1277 70.6739);
+  --secondary-foreground: oklch(0.9555 0.0555 96.1549);
+  --muted: oklch(0.8941 0.0566 89.2405);
+  --muted-foreground: oklch(0.5505 0.0234 62.5672);
+  --accent: oklch(0.8941 0.0566 89.2405);
+  --accent-foreground: oklch(0.3441 0.0066 48.5229);
+  --destructive: oklch(0.4374 0.1789 28.2597);
+  --destructive-foreground: oklch(0.9555 0.0555 96.1549);
+  --border: oklch(0.8255 0.0507 85.1158);
+  --input: oklch(0.8255 0.0507 85.1158);
+  --ring: oklch(0.5126 0.1616 39.2968);
+  --chart-1: oklch(0.4374 0.1789 28.2597);
+  --chart-2: oklch(0.5463 0.1124 106.4643);
+  --chart-3: oklch(0.6176 0.1277 70.6739);
+  --chart-4: oklch(0.4706 0.0816 215.8061);
+  --chart-5: oklch(0.4893 0.1242 344.2764);
+  --sidebar: oklch(0.9220 0.0553 92.5258);
+  --sidebar-foreground: oklch(0.3441 0.0066 48.5229);
+  --sidebar-primary: oklch(0.5126 0.1616 39.2968);
+  --sidebar-primary-foreground: oklch(0.9555 0.0555 96.1549);
+  --sidebar-accent: oklch(0.8941 0.0566 89.2405);
+  --sidebar-accent-foreground: oklch(0.3441 0.0066 48.5229);
+  --sidebar-border: oklch(0.8255 0.0507 85.1158);
+  --sidebar-ring: oklch(0.5126 0.1616 39.2968);
+  --font-sans: 'Fira Code Variable', 'Fira Code', 'JetBrains Mono', 'Menlo', monospace;
+  --font-serif: 'Georgia', serif;
+  --font-mono: 'Fira Code Variable', 'Fira Code', monospace;
+  --radius: 0rem;
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-blur: 0px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.1;
+  --shadow-color: #3c3836;
+  --shadow-2xs: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.05);
+  --shadow-xs: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.05);
+  --shadow-sm: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.10), 0px 1px 2px -1px hsl(20 5.2632% 22.3529% / 0.10);
+  --shadow: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.10), 0px 1px 2px -1px hsl(20 5.2632% 22.3529% / 0.10);
+  --shadow-md: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.10), 0px 2px 4px -1px hsl(20 5.2632% 22.3529% / 0.10);
+  --shadow-lg: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.10), 0px 4px 6px -1px hsl(20 5.2632% 22.3529% / 0.10);
+  --shadow-xl: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.10), 0px 8px 10px -1px hsl(20 5.2632% 22.3529% / 0.10);
+  --shadow-2xl: 0px 0px 0px 0px hsl(20 5.2632% 22.3529% / 0.25);
+  --tracking-normal: -0.01em;
+  --spacing: 0.25rem;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.72 0.14 255);
-  --chart-2: oklch(0.78 0.11 200);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.2768 0 0);
+  --foreground: oklch(0.9555 0.0555 96.1549);
+  --card: oklch(0.2408 0.0049 219.6723);
+  --card-foreground: oklch(0.9555 0.0555 96.1549);
+  --popover: oklch(0.2408 0.0049 219.6723);
+  --popover-foreground: oklch(0.9555 0.0555 96.1549);
+  --primary: oklch(0.7311 0.1820 51.6932);
+  --primary-foreground: oklch(0.2768 0 0);
+  --secondary: oklch(0.8325 0.1595 82.9866);
+  --secondary-foreground: oklch(0.2768 0 0);
+  --muted: oklch(0.3441 0.0066 48.5229);
+  --muted-foreground: oklch(0.6903 0.0346 76.3067);
+  --accent: oklch(0.4110 0.0115 51.8658);
+  --accent-foreground: oklch(0.9555 0.0555 96.1549);
+  --destructive: oklch(0.6597 0.2175 30.3917);
+  --destructive-foreground: oklch(0.2768 0 0);
+  --border: oklch(0.3441 0.0066 48.5229);
+  --input: oklch(0.3441 0.0066 48.5229);
+  --ring: oklch(0.7311 0.1820 51.6932);
+  --chart-1: oklch(0.6597 0.2175 30.3917);
+  --chart-2: oklch(0.7652 0.1581 110.8346);
+  --chart-3: oklch(0.8325 0.1595 82.9866);
+  --chart-4: oklch(0.6927 0.0420 169.7681);
+  --chart-5: oklch(0.7054 0.0976 2.1895);
+  --sidebar: oklch(0.2408 0.0049 219.6723);
+  --sidebar-foreground: oklch(0.8941 0.0566 89.2405);
+  --sidebar-primary: oklch(0.7311 0.1820 51.6932);
+  --sidebar-primary-foreground: oklch(0.2768 0 0);
+  --sidebar-accent: oklch(0.3441 0.0066 48.5229);
+  --sidebar-accent-foreground: oklch(0.9555 0.0555 96.1549);
+  --sidebar-border: oklch(0.3441 0.0066 48.5229);
+  --sidebar-ring: oklch(0.7311 0.1820 51.6932);
+  --font-sans: 'Fira Code Variable', 'Fira Code', 'JetBrains Mono', 'Menlo', monospace;
+  --font-serif: 'Georgia', serif;
+  --font-mono: 'Fira Code Variable', 'Fira Code', monospace;
+  --radius: 0rem;
+  --shadow-x: 0px;
+  --shadow-y: 0px;
+  --shadow-blur: 0px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.2;
+  --shadow-color: #000000;
+  --shadow-2xs: 0px 0px 0px 0px hsl(0 0% 0% / 0.10);
+  --shadow-xs: 0px 0px 0px 0px hsl(0 0% 0% / 0.10);
+  --shadow-sm: 0px 0px 0px 0px hsl(0 0% 0% / 0.20), 0px 1px 2px -1px hsl(0 0% 0% / 0.20);
+  --shadow: 0px 0px 0px 0px hsl(0 0% 0% / 0.20), 0px 1px 2px -1px hsl(0 0% 0% / 0.20);
+  --shadow-md: 0px 0px 0px 0px hsl(0 0% 0% / 0.20), 0px 2px 4px -1px hsl(0 0% 0% / 0.20);
+  --shadow-lg: 0px 0px 0px 0px hsl(0 0% 0% / 0.20), 0px 4px 6px -1px hsl(0 0% 0% / 0.20);
+  --shadow-xl: 0px 0px 0px 0px hsl(0 0% 0% / 0.20), 0px 8px 10px -1px hsl(0 0% 0% / 0.20);
+  --shadow-2xl: 0px 0px 0px 0px hsl(0 0% 0% / 0.50);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-normal: var(--tracking-normal);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
   }
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: var(--tracking-normal);
+  }
 }
+
+/* ── Project utilities ───────────────────────────────────────────────────── */
 
 .no-scrollbar {
   scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
-/* Green glow for billing product cards whose product is in the cart. */
+
+/* Glow for billing product cards whose product is in the cart. */
 @keyframes cart-glow {
   0%,
   100% {
@@ -164,7 +226,7 @@
   }
 }
 
-/* ── FIX: No vertical page scroll, only table/internal scroll allowed ── */
+/* ── No vertical page scroll, only tables/internal scroll ── */
 html,
 body {
   height: 100dvh;
@@ -178,7 +240,6 @@ body {
   flex-direction: column;
 }
 
-/* Sidebar layout should not scroll page */
 [data-slot="sidebar-wrapper"] {
   overflow: hidden;
   height: 100dvh;
@@ -190,155 +251,17 @@ body {
   flex-direction: column;
 }
 
-/* All main pages - prevent page scroll */
 .page-no-scroll {
   overflow: hidden;
   min-height: 0;
   flex: 1;
 }
 
-/* Only tables and explicit scroll areas can scroll vertically */
 .generic-table-scroll,
 .table-scroll {
   overflow: auto;
 }
 
-/* ══ Eye tracker ═══════════════════════════════════════════
-   See src/components/common/EyeTracker.tsx (ported from Bencho,
-   bencho.dev/licence, MIT). The frame holds the largest ball the
-   Size knob allows, so the wall never rescales it.
-
-   ── TOKEN MAPPING ─────────────────────────────────────────
-   Bencho's design tokens are mapped onto this project's own
-   rather than introduced as new globals:
-
-     --bg        → --background   the ground
-     --card      → --card         the surface (same name here)
-     --fill-slab → --card         the ball's body: a surface slab
-     --fill-on   → --foreground   the ink the eyes are drawn in
-     --font-ui   → --font-sans    the UI font (Geist Variable)
-     --ink       → --foreground   its own ink
-
-   No token ending in -rgb appears in this sheet, so there are no
-   bare-number triplets to unpack. Because both project tokens
-   flip with the theme, light mode gives a white ball with dark
-   eyes and dark mode a dark ball with light eyes — which is what
-   the original comment below describes. */
-.eyt {
-  width: 200px;
-  height: 200px;
-  display: grid;
-  place-items: center;}
-
-.eyt-ball {
-  width: var(--eyt-size, 100px);
-  height: var(--eyt-size, 100px);
-  overflow: visible;}
-
-/* the ball is the Fill's own slab and the eyes its ink: white
-   with dark eyes on a light fill, near-black with light eyes on
-   a dark one */
-.eyt-body { fill: var(--card); }
-
-.eyt-eye { fill: var(--foreground); }
-
-/* a press on the toy opens a chat bubble off its lower right: the
-   pet's bubble, its square corner pointing back at the face */
-.eyt { position: relative; }
-
-/* a press gives a little under the finger and springs back out */
-.eyt-ball[data-poke] {
-  cursor: pointer;
-  transform-origin: center;
-  transition: scale 420ms cubic-bezier(0.24, 1.34, 0.38, 1);
-  -webkit-tap-highlight-color: transparent;}
-
-.eyt-ball[data-poke]:active { scale: 0.96; transition-duration: 160ms; transition-timing-function: ease; }
-
-.eyt-say {
-  position: absolute;
-  left: calc(50% + var(--eyt-size, 100px) * 0.36);
-  top: calc(50% + var(--eyt-size, 100px) * 0.3);
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 34px;
-  padding: 0 16px;
-  border-radius: 6px 14px 14px 14px;
-  background: var(--tint, #3b5bff);
-  box-shadow: inset 0 -1.5px 0 rgba(0, 0, 0, 0.1);
-  color: #ffffff;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 400;
-  white-space: nowrap;
-  transform-origin: top left;
-  opacity: 0;
-  scale: 0.85;
-  pointer-events: none;
-  transition: opacity 160ms ease, scale 220ms cubic-bezier(0.24, 1.34, 0.38, 1), background-color 220ms ease;
-  letter-spacing: 0em;}
-
-.eyt-say[data-on] { opacity: 1; scale: 1; }
-
-.eyt-caret {
-  width: 1.5px;
-  height: 13px;
-  border-radius: 1px;
-  background: var(--card);
-  animation: pet-caret 1s steps(1) infinite;}
-
-@keyframes pet-caret {
-  50% { opacity: 0; }}
-
-/* ── IN THE CHAT BUTTON ───────────────────────────────────
-   The floating chat button holds the tracker as its icon, so the
-   200px frame is collapsed to the button itself and the ball is
-   sized down to fit inside the circle. The poke bubble is
-   suppressed here: a press on this ball opens the chat drawer,
-   it does not type a quip at you. The button's own horizontal
-   padding would squeeze the frame to 28px; the ball is centred
-   either way, but the frame may as well be the circle it sits in. */
-.chat-fab { padding: 0; }
-
-.chat-fab .eyt {
-  width: 100%;
-  height: 100%;}
-
-.chat-fab .eyt-say { display: none; }
-
-/* ── KEPT FOR REFERENCE ───────────────────────────────────
-   Bencho selectors for marks this project does not have
-   (.logo-test, .bench-lock-face) and its [data-theme="dark"]
-   switch, which does nothing here — dark mode is the .dark
-   class. Their tokens are mapped the same way; the hard-coded
-   colours stay as written. */
-.logo-test .eyt { width: auto; height: auto; }
-
-.logo-test .eyt-body { fill: var(--foreground); }
-
-.logo-test .eyt-eye { fill: var(--background); }
-
-/* the circle and pill in dark mode match the hexagon: a lifted
-   dark body with the eyes kept white */
-[data-theme="dark"] .logo-test .eyt-body { fill: #2b2c30; /* the hexagon's body; site chrome, not a block: keep off the system snap */ }
-
-[data-theme="dark"] .logo-test .eyt-eye { fill: #fbfbfa; }
-
-.bench-lock-face .eyt { position: relative; width: 96px; height: 96px; }
-
-.bench-lock-face .eyt-body { fill: transparent; }
-
-.bench-lock-face .eyt-eye { fill: #fff; }
-
-/* Hide scrollbar for category chips */
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
 /* Dashboard vertical scroll fix */
 [data-slot="sidebar-inset"] > div:last-child {
   scrollbar-width: thin;

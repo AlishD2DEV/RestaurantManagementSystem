@@ -57,18 +57,18 @@ export function SeasonalProductsCard({ className }: { className?: string }) {
 
   return (
     <ActionListCard
-      title="Seasonal Products"
+      title="Seasonal Items"
       question="What should I stock up on?"
       status={getCardStatus(seasonalQuery, seasonal.length === 0)}
       onRetry={() => void seasonalQuery.refetch()}
       rows={rows.slice(0, TOP_N)}
       total={products.length}
-      summary={`${seasonal.length} seasonal product${seasonal.length === 1 ? "" : "s"}`}
-      viewAllTitle="All products"
+      summary={`${seasonal.length} seasonal item${seasonal.length === 1 ? "" : "s"}`}
+      viewAllTitle="All items"
       viewAll={<ListRows rows={allRows} />}
       badge="Last 12 months"
       emptyTitle="No seasonal patterns yet"
-      emptyDescription="Products that sell mostly in one month will show up here."
+      emptyDescription="Items that sell mostly in one month will show up here."
       className={className}
     />
   );

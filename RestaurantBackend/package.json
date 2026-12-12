@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "seed:dummy": "tsx src/dev/seed-dummy-shop.ts",
     "dev": "nodemon --exec \"pnpm exec tsx\" src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc",

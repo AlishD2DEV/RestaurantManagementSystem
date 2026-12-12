@@ -35,7 +35,7 @@ const Help = () => {
     <div className="flex flex-1 flex-col px-5 py-2">
       <PageHeader
         title="Help"
-        description="Keyboard shortcuts to get around POSSIFY faster."
+        description="Keyboard shortcuts to get around the app faster."
         breadCrumbItems={[
           { title: "Home", link: "/" },
           { title: "Help", link: "/help" },

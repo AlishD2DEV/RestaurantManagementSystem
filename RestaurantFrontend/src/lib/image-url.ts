@@ -1,4 +1,4 @@
-// Product images are stored as a relative path (/uploads/products/<id>.webp).
+// Item images are stored as a relative path (/uploads/products/<id>.webp).
 // In the packaged app the backend serves both the UI and /uploads on the same
 // origin, so the path works as is. Under `vite dev` the API lives on another
 // origin, so the path has to be prefixed with it.

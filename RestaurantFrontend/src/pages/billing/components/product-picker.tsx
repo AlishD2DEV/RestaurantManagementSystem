@@ -104,9 +104,9 @@ const ProductPicker = ({
               <Input
                 ref={searchInputRef}
                 type="search"
-                aria-label="Search products"
+                aria-label="Search items"
                 className="h-10 rounded-lg bg-muted/40 pl-9 pr-9 shadow-none md:h-11 [&::-webkit-search-cancel-button]:hidden"
-                placeholder="Search products by name or category"
+                placeholder="Search items by name or category"
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
               />

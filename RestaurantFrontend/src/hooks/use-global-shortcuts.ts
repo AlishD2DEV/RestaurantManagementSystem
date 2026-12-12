@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/auth/context/auth-context";
 import {
   CREATE_ROUTES,
   HELP_ROUTE,
@@ -17,6 +18,7 @@ import {
 export function useGlobalShortcuts() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { isAdmin } = useAuth();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -54,8 +56,11 @@ export function useGlobalShortcuts() {
       // `code` instead of `key`: on a Mac, Option + 1 types a symbol.
       const digit = /^Digit([1-7])$/.exec(event.code);
       if (digit) {
+        const target = NAV_SHORTCUT_ROUTES[Number(digit[1]) - 1];
+        // The dashboard shortcut is admin-only; waiters never see it.
+        if (target === "/dashboard" && !isAdmin) return;
         event.preventDefault();
-        navigate(NAV_SHORTCUT_ROUTES[Number(digit[1]) - 1]);
+        navigate(target);
         return;
       }
 
@@ -70,5 +75,5 @@ export function useGlobalShortcuts() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [navigate, pathname]);
+  }, [navigate, pathname, isAdmin]);
 }

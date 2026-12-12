@@ -67,10 +67,10 @@ export function SectionCards() {
   // so dashboard ko gap-3 duitai ko bich ma lagcha.
   return (
     <>
-      {/* Best Selling Product */}
+      {/* Best Selling Item */}
       <Card className={`@container/card ${ROW4_CARD_MAX}`}>
         <CardHeader>
-          <CardDescription>Best Selling Product</CardDescription>
+          <CardDescription>Best Selling Item</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums">
             {bestSellerTopQuery.isLoading
               ? "..."
@@ -93,7 +93,7 @@ export function SectionCards() {
 
               <PopoverContent className="w-72 p-0" align="end">
                 <div className="flex items-center justify-between border-b px-4 py-3">
-                  <p className="text-sm font-semibold">Best Selling Products</p>
+                  <p className="text-sm font-semibold">Best Selling Items</p>
                   <Badge variant="secondary" className="text-xs">
                     {bestSellerTotal} total
                   </Badge>
@@ -179,7 +179,7 @@ export function SectionCards() {
           <div className="text-muted-foreground">
             {topSeller
               ? `Rs. ${topSeller.product.price} per unit`
-              : "Best selling product will appear here"}
+              : "Best selling item will appear here"}
           </div>
         </CardFooter>
       </Card>
@@ -202,13 +202,13 @@ export function SectionCards() {
                   </PopoverTrigger>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>View low stock products</p>
+                  <p>View low stock items</p>
                 </TooltipContent>
               </Tooltip>
 
               <PopoverContent className="w-72 p-0" align="end">
                 <div className="flex items-center justify-between border-b px-4 py-3">
-                  <p className="text-sm font-semibold">Low Stock Products</p>
+                  <p className="text-sm font-semibold">Low Stock Items</p>
                   <Badge variant="destructive" className="text-xs">
                     {lowStockItems.length} items
                   </Badge>
@@ -247,7 +247,7 @@ export function SectionCards() {
                     ))
                   ) : (
                     <div className="py-6 text-center text-sm text-muted-foreground">
-                      All products are well stocked
+                      All items are well stocked
                     </div>
                   )}
                 </div>
@@ -263,13 +263,13 @@ export function SectionCards() {
             ) : lowStockItems.length ? (
               <>
                 <TriangleAlert className="size-4 text-destructive" />
-                {lowStockItems.length} product
+                {lowStockItems.length} item
                 {lowStockItems.length > 1 ? "s" : ""} need restocking
               </>
             ) : (
               <>
                 <PackageCheck className="size-4 text-green-500" />
-                All products stocked
+                All items stocked
               </>
             )}
           </div>

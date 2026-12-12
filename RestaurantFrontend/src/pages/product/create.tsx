@@ -60,26 +60,26 @@ const CreateProduct = () => {
   const createProductMutation = useMutation({
     mutationFn: createProduct,
     onSuccess: (res) => {
-      toast.success("Product created. Now add its first batch.");
+      toast.success("Item created. Now add its first batch.");
       qc.invalidateQueries({ queryKey: [QUERY_KEYS.PRODUCT_LIST] });
       navigate(`/batch/create?productId=${res.data.id}`);
     },
     onError: (error: AxiosError<T_UseQueryError>) => {
       mapFieldsOnError(error, form.setError);
       return toast.error(
-        error.response?.data?.message ?? "Failed to create product.",
+        error.response?.data?.message ?? "Failed to create item.",
       );
     },
   });
 
   return (
     <div className="p-4 sm:p-5">
-      <title>Create Product | Billing System</title>
+      <title>Create Item | Billing System</title>
       <PageHeader
-        title="Create Product"
+        title="Create Item"
         breadCrumbItems={[
           { title: "Home", link: "/" },
-          { title: "Products", link: "/product" },
+          { title: "Items", link: "/product" },
           { title: "Create", link: "/product/create" },
         ]}
       />

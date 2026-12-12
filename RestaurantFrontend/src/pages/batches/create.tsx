@@ -113,7 +113,7 @@ const CreateBatch = () => {
                 name="productId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Product</FormLabel>
+                    <FormLabel>Item</FormLabel>
                     <FormControl>
                       <SelectCommand
                         {...field}
@@ -123,7 +123,7 @@ const CreateBatch = () => {
                           value: product.id,
                         }))}
                         loading={productQuery.isLoading}
-                        placeholder="Select a Product"
+                        placeholder="Select an Item"
                       />
                     </FormControl>
                     <FormMessage />
@@ -139,7 +139,7 @@ const CreateBatch = () => {
                     <FormLabel>Batch Number</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Auto-filled when you pick a product"
+                        placeholder="Auto-filled when you pick an item"
                         value={field.value}
                         onChange={(e) => {
                           batchNumberEdited.current = e.target.value !== "";

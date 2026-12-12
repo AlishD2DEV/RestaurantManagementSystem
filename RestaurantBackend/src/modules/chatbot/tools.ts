@@ -31,6 +31,18 @@ const dayString = /^\d{4}-\d{2}-\d{2}$/;
 const day = (value: string) => new Date(`${value}T00:00:00`);
 const endOfDay = (value: string) => new Date(`${value}T23:59:59.999`);
 
+/** Build the optional date window the performance tools accept. */
+const toolWindow = (args: Record<string, unknown>) => {
+  const from = typeof args.from === "string" ? args.from : undefined;
+  const to = typeof args.to === "string" ? args.to : undefined;
+  return from && to ? { from: day(from), to: endOfDay(to) } : undefined;
+};
+
+const windowSchema = z.object({
+  from: z.string().regex(dayString).optional(),
+  to: z.string().regex(dayString).optional(),
+});
+
 const asJson = (value: unknown): string => {
   const text = JSON.stringify(value, null, 1) ?? String(value);
   return text.length > MAX_RESULT_CHARS
@@ -50,12 +62,12 @@ export const readToolDefs: T_ToolDef[] = [
   {
     name: "search_docs",
     description:
-      "Search POSSIFY's help docs (billing, pricing, offers, discounts, categories, dashboard, shortcuts, images, active flags). Rewrite the question into keywords, including synonyms (sale -> offer/discount). Use for 'how does X work' questions. Never for live numbers.",
+      "Search the app's help docs (billing, pricing, offers, discounts, categories, dashboard, shortcuts, images, active flags). Rewrite the question into keywords, including synonyms (sale -> offer/discount). Use for 'how does X work' questions. Never for live numbers.",
     schema: z.object({ query: z.string().min(1).max(200) }),
   },
   {
     name: "list_categories",
-    description: "List the shop's categories (name, short code, active flag).",
+    description: "List the restaurant's categories (name, short code, active flag).",
     schema: z.object({
       search: z.string().max(100).optional(),
       active: z.boolean().optional(),
@@ -65,7 +77,7 @@ export const readToolDefs: T_ToolDef[] = [
   {
     name: "search_products",
     description:
-      "Search products by name, short code or category. Returns id, name, short name, category, current selling price and stock. Use get_product_details for batches.",
+      "Search items by name, short code or category. Returns id, name, short name, category, current selling price and stock. Use get_product_details for batches.",
     schema: z.object({
       search: z.string().max(100).optional(),
       limit: z.number().int().min(1).max(MAX_ROWS).optional(),
@@ -74,7 +86,7 @@ export const readToolDefs: T_ToolDef[] = [
   {
     name: "get_product_details",
     description:
-      "One product with all its batches (number, cost, price, quantity, active), its total stock and its current selling price. Give productId, or name if you only know the name.",
+      "One item with all its batches (number, cost, price, quantity, active), its total stock and its current selling price. Give productId, or name if you only know the name.",
     schema: z.object({
       productId: z.string().min(1).max(64).optional(),
       name: z.string().min(1).max(100).optional(),
@@ -83,7 +95,7 @@ export const readToolDefs: T_ToolDef[] = [
   {
     name: "low_stock_products",
     description:
-      "Sellable products whose total stock is at or below the low-stock threshold (5 units).",
+      "Sellable items whose total stock is at or below the low-stock threshold (5 units).",
     schema: z.object({}),
   },
   {
@@ -98,7 +110,7 @@ export const readToolDefs: T_ToolDef[] = [
   },
   {
     name: "best_sellers",
-    description: "Best-selling products ranked by units sold, with revenue.",
+    description: "Best-selling items ranked by units sold, with revenue.",
     schema: z.object({ limit: z.number().int().min(1).max(MAX_ROWS).optional() }),
   },
   {
@@ -128,6 +140,34 @@ export const readToolDefs: T_ToolDef[] = [
     description:
       "Headline dashboard numbers: today / yesterday / this month / all-time revenue and bill counts.",
     schema: z.object({}),
+  },
+  {
+    name: "table_performance",
+    description:
+      "Which dining tables perform best: revenue, bills, average bill value, orders, average service time and average turn time per table, ranked by revenue. Use for 'which table earns most / is busiest / is slowest' questions. Defaults to the last 30 days; pass from/to (YYYY-MM-DD) for another period.",
+    schema: windowSchema,
+  },
+  {
+    name: "waiter_performance",
+    description:
+      "Which waiter performs best: revenue, bills, items sold, orders, served orders, active orders, average service time and average turn time per waiter, ranked by revenue then served orders. Use for 'best waiter / who serves the most / overall waiter performance' questions. Defaults to the last 30 days; pass from/to for another period.",
+    schema: windowSchema,
+  },
+  {
+    name: "item_daypart_performance",
+    description:
+      "Item demand split into morning, afternoon, evening and late-night: units, revenue and the top items in each daypart. Use for 'which item sells more in the afternoon/evening' and for menu planning by time of day. Defaults to the last 30 days; pass from/to for another period.",
+    schema: z.object({
+      from: z.string().regex(dayString).optional(),
+      to: z.string().regex(dayString).optional(),
+      limit: z.number().int().min(1).max(MAX_ROWS).optional(),
+    }),
+  },
+  {
+    name: "sales_by_hour",
+    description:
+      "Bill count and revenue for each hour of the day (0–23), so peak and quiet hours stand out. Use for staffing and offer timing. Defaults to the last 30 days; pass from/to for another period.",
+    schema: windowSchema,
   },
 ];
 
@@ -208,7 +248,7 @@ const executeReadTool = async (
       if (!productId && typeof args.name === "string") {
         const match = await ProductService.getByName(args.name, userId);
         if (!match)
-          return JSON.stringify({ found: false, note: "No product with that name." });
+          return JSON.stringify({ found: false, note: "No item with that name." });
         productId = match.id;
       }
       if (!productId) return JSON.stringify({ error: "productId or name is required" });
@@ -339,6 +379,30 @@ const executeReadTool = async (
     case "get_dashboard_summary":
       return asJson(await DashboardService.getSummary(userId));
 
+    case "table_performance":
+      return asJson(
+        await DashboardService.getTablePerformance(userId, toolWindow(args)),
+      );
+
+    case "waiter_performance":
+      return asJson(
+        await DashboardService.getWaiterPerformance(userId, toolWindow(args)),
+      );
+
+    case "item_daypart_performance":
+      return asJson(
+        await DashboardService.getItemDaypartPerformance(
+          userId,
+          toolWindow(args),
+          typeof args.limit === "number" ? args.limit : undefined,
+        ),
+      );
+
+    case "sales_by_hour":
+      return asJson(
+        await DashboardService.getSalesByHour(userId, toolWindow(args)),
+      );
+
     default:
       return JSON.stringify({ error: `Unknown tool: ${name}` });
   }
@@ -384,7 +448,7 @@ export const proposeToolDefs: T_ToolDef[] = [
   {
     name: "propose_create_products",
     description:
-      "Propose creating up to 100 products. The user must confirm before anything is saved. category is the category name as the user typed it; missing prices/quantities are flagged as warnings, never guessed.",
+      "Propose creating up to 100 items. The user must confirm before anything is saved. category is the category name as the user typed it; missing prices/quantities are flagged as warnings, never guessed.",
     schema: z.object({
       items: z
         .array(
@@ -415,7 +479,7 @@ export const proposeToolDefs: T_ToolDef[] = [
   {
     name: "propose_update_product",
     description:
-      "Propose editing a product. Only send the fields that change; the preview shows old -> new for each. No image changes and no deletes.",
+      "Propose editing an item. Only send the fields that change; the preview shows old -> new for each. No image changes and no deletes.",
     schema: z.object({
       productId: z.string().min(1).max(64),
       name: z.string().min(1).max(100).optional(),

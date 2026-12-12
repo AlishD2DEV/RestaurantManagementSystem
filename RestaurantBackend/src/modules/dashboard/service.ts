@@ -433,6 +433,359 @@ export const DashboardService = {
   },
 
   /**
+   * Which tables earn the most and how quickly they turn over.
+   *
+   * Revenue comes from bills; service/turn time comes from the order
+   * lifecycle stamps. Tables without a recorded bill still appear under
+   * "Counter / walk-in" so the totals always add up.
+   */
+  getTablePerformance: async (userId: string, window?: T_DateWindow) => {
+    const [bills, orders] = await Promise.all([
+      prismaMain.bill.findMany({
+        where: billWhere(userId, window?.from, window?.to),
+        select: {
+          finalBillAmount: true,
+          tableId: true,
+          table: { select: { number: true, capacity: true } },
+        },
+      }),
+      prismaMain.order.findMany({
+        where: {
+          userId,
+          ...(window && {
+            orderedAt: { gte: window.from, lte: window.to },
+          }),
+        },
+        select: {
+          tableId: true,
+          orderedAt: true,
+          servedAt: true,
+          paidAt: true,
+          status: true,
+          table: { select: { number: true, capacity: true } },
+        },
+      }),
+    ]);
+
+    type T_Row = {
+      tableId: string | null;
+      tableNumber: number | null;
+      capacity: number | null;
+      revenue: number;
+      bills: number;
+      orders: number;
+      servedOrders: number;
+      serviceTimes: number[];
+      turnTimes: number[];
+    };
+
+    const rows = new Map<string, T_Row>();
+    const keyOf = (tableId: string | null) => tableId ?? "counter";
+    const rowOf = (
+      tableId: string | null,
+      table?: { number: number; capacity: number } | null,
+    ) => {
+      let row = rows.get(keyOf(tableId));
+      if (!row) {
+        row = {
+          tableId,
+          tableNumber: table?.number ?? null,
+          capacity: table?.capacity ?? null,
+          revenue: 0,
+          bills: 0,
+          orders: 0,
+          servedOrders: 0,
+          serviceTimes: [],
+          turnTimes: [],
+        };
+        rows.set(keyOf(tableId), row);
+      }
+      return row;
+    };
+
+    for (const bill of bills) {
+      const row = rowOf(bill.tableId, bill.table);
+      row.revenue += bill.finalBillAmount;
+      row.bills += 1;
+    }
+
+    for (const order of orders) {
+      const row = rowOf(order.tableId, order.table);
+      row.orders += 1;
+      if (order.servedAt) {
+        row.servedOrders += 1;
+        row.serviceTimes.push(
+          order.servedAt.getTime() - order.orderedAt.getTime(),
+        );
+      }
+      if (order.paidAt) {
+        row.turnTimes.push(order.paidAt.getTime() - order.orderedAt.getTime());
+      }
+    }
+
+    const avgMinutes = (times: number[]) =>
+      times.length
+        ? Math.round(times.reduce((sum, value) => sum + value, 0) / times.length / 6000) / 10
+        : null;
+
+    const tables = [...rows.values()]
+      .map((row) => ({
+        table: row.tableId ? `Table ${row.tableNumber ?? "?"}` : "Counter / walk-in",
+        tableNumber: row.tableNumber,
+        capacity: row.capacity,
+        revenue: round2(row.revenue),
+        bills: row.bills,
+        avgBillValue: row.bills ? round2(row.revenue / row.bills) : 0,
+        orders: row.orders,
+        servedOrders: row.servedOrders,
+        avgServiceMinutes: avgMinutes(row.serviceTimes),
+        avgTurnMinutes: avgMinutes(row.turnTimes),
+      }))
+      .sort((a, b) => b.revenue - a.revenue);
+
+    const topTable = tables.find((table) => table.tableNumber !== null) ?? null;
+
+    return {
+      window: window ? { from: window.from, to: window.to } : "last 30 days",
+      topTable,
+      tables,
+    };
+  },
+
+  /**
+   * Revenue, items served and service speed per waiter — the data behind
+   * "who is our best waiter?".
+   */
+  getWaiterPerformance: async (userId: string, window?: T_DateWindow) => {
+    const [bills, orders] = await Promise.all([
+      prismaMain.bill.findMany({
+        where: billWhere(userId, window?.from, window?.to),
+        select: {
+          finalBillAmount: true,
+          waiterId: true,
+          waiter: { select: { id: true, username: true } },
+          billItems: { select: { quantity: true } },
+        },
+      }),
+      prismaMain.order.findMany({
+        where: {
+          userId,
+          ...(window && {
+            orderedAt: { gte: window.from, lte: window.to },
+          }),
+        },
+        select: {
+          status: true,
+          orderedAt: true,
+          servedAt: true,
+          paidAt: true,
+          waiterId: true,
+          waiter: { select: { id: true, username: true } },
+        },
+      }),
+    ]);
+
+    type T_Row = {
+      id: string | null;
+      username: string;
+      revenue: number;
+      bills: number;
+      itemsSold: number;
+      orders: number;
+      servedOrders: number;
+      activeOrders: number;
+      serviceTimes: number[];
+      turnTimes: number[];
+    };
+
+    const rows = new Map<string, T_Row>();
+    const keyOf = (id: string | null) => id ?? "unassigned";
+    const rowOf = (
+      id: string | null,
+      person?: { id: string; username: string } | null,
+    ) => {
+      let row = rows.get(keyOf(id));
+      if (!row) {
+        row = {
+          id,
+          username: person?.username ?? "Unassigned",
+          revenue: 0,
+          bills: 0,
+          itemsSold: 0,
+          orders: 0,
+          servedOrders: 0,
+          activeOrders: 0,
+          serviceTimes: [],
+          turnTimes: [],
+        };
+        rows.set(keyOf(id), row);
+      }
+      return row;
+    };
+
+    for (const bill of bills) {
+      const row = rowOf(bill.waiterId, bill.waiter);
+      row.revenue += bill.finalBillAmount;
+      row.bills += 1;
+      row.itemsSold += bill.billItems.reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      );
+    }
+
+    for (const order of orders) {
+      const row = rowOf(order.waiterId, order.waiter);
+      row.orders += 1;
+      if (["OPEN", "IN_PROGRESS", "SERVED"].includes(order.status)) {
+        row.activeOrders += 1;
+      }
+      if (order.servedAt) {
+        row.servedOrders += 1;
+        row.serviceTimes.push(
+          order.servedAt.getTime() - order.orderedAt.getTime(),
+        );
+      }
+      if (order.paidAt) {
+        row.turnTimes.push(order.paidAt.getTime() - order.orderedAt.getTime());
+      }
+    }
+
+    const avgMinutes = (times: number[]) =>
+      times.length
+        ? Math.round(times.reduce((sum, value) => sum + value, 0) / times.length / 6000) / 10
+        : null;
+
+    const waiters = [...rows.values()]
+      .map((row) => ({
+        id: row.id,
+        username: row.username,
+        revenue: round2(row.revenue),
+        bills: row.bills,
+        avgBillValue: row.bills ? round2(row.revenue / row.bills) : 0,
+        itemsSold: row.itemsSold,
+        orders: row.orders,
+        servedOrders: row.servedOrders,
+        activeOrders: row.activeOrders,
+        avgServiceMinutes: avgMinutes(row.serviceTimes),
+        avgTurnMinutes: avgMinutes(row.turnTimes),
+      }))
+      .sort(
+        (a, b) =>
+          b.revenue - a.revenue ||
+          b.servedOrders - a.servedOrders ||
+          b.itemsSold - a.itemsSold,
+      );
+
+    return {
+      window: window ? { from: window.from, to: window.to } : "last 30 days",
+      // Counter bills with no waiter stay in the list for the totals, but
+      // "top waiter" must be a real person.
+      topWaiter: waiters.find((waiter) => waiter.id !== null) ?? null,
+      waiters,
+    };
+  },
+
+  /**
+   * Item demand split into dayparts. Answers "what sells in the afternoon?"
+   * versus "what sells in the evening?" from real bill lines.
+   */
+  getItemDaypartPerformance: async (
+    userId: string,
+    window?: T_DateWindow,
+    limit = 10,
+  ) => {
+    const items = await prismaMain.billItem.findMany({
+      where: { bill: billWhere(userId, window?.from, window?.to) },
+      select: {
+        quantity: true,
+        total: true,
+        bill: { select: { createdAt: true } },
+        product: {
+          select: {
+            id: true,
+            name: true,
+            shortName: true,
+            category: { select: { name: true } },
+          },
+        },
+      },
+    });
+
+    const parts = [
+      { id: "morning", label: "Morning (05:00–11:59)", from: 5, to: 12 },
+      { id: "afternoon", label: "Afternoon (12:00–16:59)", from: 12, to: 17 },
+      { id: "evening", label: "Evening (17:00–22:59)", from: 17, to: 23 },
+      { id: "lateNight", label: "Late night (23:00–04:59)", from: 23, to: 5 },
+    ];
+
+    const empty = () =>
+      parts.map((part) => ({
+        part: part.id,
+        label: part.label,
+        units: 0,
+        revenue: 0,
+        items: new Map<
+          string,
+          { id: string; name: string; shortName: string; category?: string; units: number; revenue: number }
+        >(),
+      }));
+
+    const buckets = empty();
+
+    const partOf = (hour: number) =>
+      hour >= 5 && hour < 12
+        ? 0
+        : hour >= 12 && hour < 17
+          ? 1
+          : hour >= 17 && hour < 23
+            ? 2
+            : 3;
+
+    for (const item of items) {
+      const bucket = buckets[partOf(item.bill.createdAt.getHours())];
+      bucket.units += item.quantity;
+      bucket.revenue += item.total;
+      const entry = bucket.items.get(item.product.id) ?? {
+        id: item.product.id,
+        name: item.product.name,
+        shortName: item.product.shortName,
+        category: item.product.category?.name,
+        units: 0,
+        revenue: 0,
+      };
+      entry.units += item.quantity;
+      entry.revenue += item.total;
+      bucket.items.set(item.product.id, entry);
+    }
+
+    const cap = Math.min(Math.max(Math.trunc(limit) || 10, 1), 50);
+    const exportPart = (bucket: (typeof buckets)[number]) => {
+      const rows = [...bucket.items.values()]
+        .map((entry) => ({
+          ...entry,
+          revenue: round2(entry.revenue),
+          shareOfPart:
+            bucket.units > 0
+              ? round2((entry.units / bucket.units) * 100)
+              : 0,
+        }))
+        .sort((a, b) => b.units - a.units);
+      return {
+        part: bucket.part,
+        label: bucket.label,
+        units: bucket.units,
+        revenue: round2(bucket.revenue),
+        topItems: rows.slice(0, cap),
+      };
+    };
+
+    return {
+      window: window ? { from: window.from, to: window.to } : "last 30 days",
+      parts: buckets.map(exportPart),
+    };
+  },
+
+  /**
    * Products that need attention: out of stock, running low, or selling
    * faster than they can be restocked.
    */

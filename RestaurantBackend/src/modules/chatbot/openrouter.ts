@@ -53,7 +53,9 @@ const REQUEST_TIMEOUT_MS = 60_000;
 const getConfig = () => {
   // API_KEY is a legacy alias the repo already used; prefer OPENROUTER_API_KEY.
   const apiKey = process.env.OPENROUTER_API_KEY?.trim() || process.env.API_KEY?.trim();
-  const model = process.env.OPENROUTER_MODEL?.trim();
+  // A sensible default keeps the chat working with just the key set.
+  const model =
+    process.env.OPENROUTER_MODEL?.trim() || "openai/gpt-4o-mini";
   const baseUrl =
     process.env.OPENROUTER_BASE_URL?.trim() || DEFAULT_BASE_URL;
 
@@ -69,10 +71,10 @@ export const isChatConfigured = () => {
 export const chatConfigError = () => {
   const { apiKey, model } = getConfig();
   if (!apiKey)
-    return "Chotu Assistant is not configured: set OPENROUTER_API_KEY in the server .env.";
+    return "Sous Assistant is not configured: set OPENROUTER_API_KEY in the server .env.";
   if (!model)
-    return "Chotu Assistant is not configured: set OPENROUTER_MODEL in the server .env.";
-  return "Chotu Assistant is not configured.";
+    return "Sous Assistant is not configured: set OPENROUTER_MODEL in the server .env.";
+  return "Sous Assistant is not configured.";
 };
 
 /* ── SSE parsing (pure) ──────────────────────────────────────────────────── */
@@ -299,11 +301,11 @@ export const toFriendlyError = (error: unknown): Error => {
   if (axiosError?.response) {
     const status = axiosError.response.status;
     if (status === 401 || status === 403)
-      return new Error("Chotu Assistant's API key was rejected. Check OPENROUTER_API_KEY.");
+      return new Error("Sous Assistant's API key was rejected. Check OPENROUTER_API_KEY.");
     if (status === 402)
-      return new Error("Chotu Assistant has no OpenRouter credit left.");
+      return new Error("Sous Assistant has no OpenRouter credit left.");
     if (status === 429)
-      return new Error("Chotu Assistant is rate limited right now — try again in a moment.");
+      return new Error("Sous Assistant is rate limited right now — try again in a moment.");
     if (status >= 500)
       return new Error("The chat service had a problem — try again in a moment.");
     const upstream = axiosError.response.data?.error?.message;
@@ -314,7 +316,7 @@ export const toFriendlyError = (error: unknown): Error => {
     return new Error("The request was cancelled.");
 
   if (axiosError?.code === "ECONNABORTED")
-    return new Error("Chotu Assistant timed out — try again.");
+    return new Error("Sous Assistant timed out — try again.");
 
-  return new Error("Couldn't reach Chotu Assistant, please try again.");
+  return new Error("Couldn't reach Sous Assistant, please try again.");
 };

@@ -355,7 +355,7 @@ export const useBilling = () => {
 
   const handleCreateBill = form.handleSubmit((data) => {
     if (billingItems.length === 0) {
-      toast.error("Please add at least one product to the billing list!");
+      toast.error("Please add at least one item to the billing list!");
       return;
     }
     const discount = Number(data.discount) || 0;

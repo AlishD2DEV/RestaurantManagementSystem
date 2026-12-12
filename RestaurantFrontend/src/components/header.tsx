@@ -1,4 +1,4 @@
-import { User, Sun, Moon } from "lucide-react";
+import { User, Sun, Moon, ChefHat } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,18 +19,14 @@ export default function Header() {
   return (
     <header className="w-full border-b bg-background sticky top-0 z-50">
       <div className="flex h-16 w-full items-center justify-between px-4">
-        {/* Brand Logo - light/dark anusar change hune */}
-        <div className="flex items-center h-14 w-14">
-          <img
-            className="object-cover rounded-full"
-            src={
-              theme === "dark"
-                ? "/ZippyDarkModeLogo.png"
-                : "/ZippyLightModeLogo.png"
-            }
-            alt="Zippy Logo"
-            onError={(e) => (e.currentTarget.src = "/ZippyLightModeLogo.png")}
-          />
+        {/* Brand */}
+        <div className="flex items-center gap-2">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <ChefHat className="size-5" />
+          </span>
+          <span className="hidden text-sm font-semibold tracking-tight sm:block">
+            Restaurant
+          </span>
         </div>
 
         <div className="flex items-center gap-2">

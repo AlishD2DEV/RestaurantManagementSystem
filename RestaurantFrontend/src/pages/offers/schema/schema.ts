@@ -38,7 +38,7 @@ export const OfferSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["productIds"],
-        message: "An offer needs at least one category or product",
+        message: "An offer needs at least one category or item",
       });
     }
   });

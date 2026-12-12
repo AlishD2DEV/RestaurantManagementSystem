@@ -40,7 +40,7 @@ const CartItemsTable = ({
         <TableHeader className="sticky top-0 z-10 bg-muted">
           <TableRow className="hover:bg-muted">
             <TableHead className="w-8 text-center">SN</TableHead>
-            <TableHead>Product</TableHead>
+            <TableHead>Item</TableHead>
             <TableHead className="text-right">Price</TableHead>
             <TableHead className="w-28 text-center">Quantity</TableHead>
             <TableHead className="text-right">Total</TableHead>

@@ -14,7 +14,7 @@ const LIMIT = 10;
 
 const TABLE_HEADS: T_TableHead[] = [
   { key: "billNumber", headName: "Bill No" },
-  { key: "productNames", headName: "Products", minWidth: 220 },
+  { key: "productNames", headName: "Items", minWidth: 220 },
   { key: "total", headName: "Total", minWidth: 120 },
   { key: "finalBillAmount", headName: "Payable", minWidth: 120 },
   { key: "createdAt", headName: "Created At", minWidth: 140 },

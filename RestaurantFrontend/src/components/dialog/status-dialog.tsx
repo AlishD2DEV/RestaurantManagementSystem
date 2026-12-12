@@ -31,7 +31,7 @@ type Props = {
     active: boolean;
   }) => Promise<{ message?: string }>;
   queryKeysToInvalidate?: QueryKey[];
-  /** e.g. "Category", "Product", "Batch" */
+  /** e.g. "Category", "Item", "Batch" */
   itemName?: string;
   /** Extra line explaining what deactivating affects. */
   deactivateNote?: ReactNode;

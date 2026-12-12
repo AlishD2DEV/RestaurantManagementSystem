@@ -6,7 +6,7 @@ const CartEmptyState = () => (
     <ShoppingCart className="size-8 text-muted-foreground/50" />
     <p className="text-sm font-medium">Your cart is empty</p>
     <p className="text-xs text-muted-foreground">
-      Pick a product to start a new bill.
+      Pick an item to start a new bill.
     </p>
   </div>
 );

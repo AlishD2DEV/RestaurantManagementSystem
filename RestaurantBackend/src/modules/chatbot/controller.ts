@@ -86,7 +86,7 @@ const ChatController = {
     } catch (error) {
       writeEvent(res, "error", {
         message:
-          error instanceof Error ? error.message : "Couldn't reach Chotu Assistant, please try again.",
+          error instanceof Error ? error.message : "Couldn't reach Sous Assistant, please try again.",
       });
       writeEvent(res, "done", {});
     } finally {

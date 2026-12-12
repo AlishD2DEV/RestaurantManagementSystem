@@ -241,7 +241,7 @@ export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
 
   const handleAddToOrder = () => {
     if (cartItems.length === 0) {
-      toast.error("Add at least one product first.");
+      toast.error("Add at least one item first.");
       return;
     }
     addToOrderMutation.mutate(toOrderLines());

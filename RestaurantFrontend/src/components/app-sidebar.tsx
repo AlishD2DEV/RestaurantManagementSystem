@@ -12,6 +12,7 @@ import {
   LayoutGridIcon,
   ListOrderedIcon,
   UsersRoundIcon,
+  UtensilsCrossed,
 } from "lucide-react";
 import { NavMain } from "@/components/nav-main";
 import {
@@ -24,7 +25,6 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { useTheme } from "@/providers/theme-provider";
 import { useAuth } from "@/auth/context/auth-context";
 
 type T_NavItem = {
@@ -66,7 +66,7 @@ const ADMIN_NAV: T_NavItem[] = [
     icon: ReceiptIcon,
   },
   {
-    title: "Products",
+    title: "Items",
     url: "/product",
     icon: PackageIcon,
   },
@@ -102,14 +102,13 @@ const HELP_NAV: T_NavItem[] = [
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const { open } = useSidebar();
-  const { theme } = useTheme();
-  const { user } = useAuth();
+  const { isAdmin } = useAuth();
 
-  // Waiters only get the floor screens; the owner/admin sees everything.
-  const isWaiter = user?.role === "WAITER";
-  const navMain: T_NavItem[] = isWaiter
-    ? [...FLOOR_NAV, ...HELP_NAV]
-    : [...FLOOR_NAV, ...ADMIN_NAV, ...HELP_NAV];
+  // Waiters only get the floor screens; only an admin/owner sees the
+  // dashboard and the management pages.
+  const navMain: T_NavItem[] = isAdmin
+    ? [...FLOOR_NAV, ...ADMIN_NAV, ...HELP_NAV]
+    : [...FLOOR_NAV, ...HELP_NAV];
 
   return (
     <Sidebar collapsible="icon" {...props}>
@@ -122,15 +121,14 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 className="w-full h-14 flex items-center justify-between hover:bg-transparent active:bg-transparent"
               >
                 <div>
-                  <img
-                    src={
-                      theme === "dark"
-                        ? "/zippy-nobg.png"
-                        : "/zippyblack-nobg.png"
-                    }
-                    alt="ZIPPY"
-                    className="h-10 w-auto max-w-[160px] object-contain"
-                  />
+                  <div className="flex items-center gap-2">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                      <UtensilsCrossed className="size-5" />
+                    </span>
+                    <span className="truncate text-sm font-semibold tracking-tight">
+                      Restaurant
+                    </span>
+                  </div>
                   <SidebarTrigger />
                 </div>
               </SidebarMenuButton>

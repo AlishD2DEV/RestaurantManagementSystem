@@ -33,7 +33,7 @@ const ImageAttachment = ({ value }: Props) => {
     };
   }, [src, isFile]);
 
-  const name = isFile ? value.name : "Product image";
+  const name = isFile ? value.name : "Item image";
   const description = isFile
     ? `${(value.size / 1024).toFixed(0)} KB`
     : "Current image";

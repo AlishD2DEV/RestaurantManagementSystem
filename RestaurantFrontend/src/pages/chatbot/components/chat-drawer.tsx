@@ -53,10 +53,10 @@ import {
   MessageScrollerViewport,
 } from "@/components/ui/message-scroller";
 import { cn } from "@/lib/utils";
-import { EyeTracker } from "@/components/common/EyeTracker";
 import { Suggestions, Suggestion } from "@/components/ai-elements/suggestion";
 import { useChatStream } from "../hooks/use-chat-stream";
 import { ProposalCard } from "./proposal-card";
+import { AssistantAvatar } from "./assistant-avatar";
 import type { T_ChatLanguage, T_ChatMessage } from "../types/types";
 
 const SUGGESTIONS = [
@@ -118,7 +118,7 @@ const markdownComponents = {
 };
 
 /**
- * Chotu's reply text. Every turn reads like a chat message: the text sits in
+ * Sous's reply text. Every turn reads like a chat message: the text sits in
  * a shadcn `Bubble` (proposal cards are the exception — they stay full width,
  * un-bubbled, inside the proposal card itself).
  */
@@ -166,21 +166,17 @@ function AssistantMessage({ message }: { message: T_ChatMessage }) {
   );
 }
 
-/** Chotu's profile picture — the Zippy mascot, zoomed to fill the circle. */
-function ChotuAvatar() {
+/** Sous's profile picture — the chef avatar shared with the floating button. */
+function SousAvatar() {
   return (
-    <MessageAvatar className="size-8 min-w-8 border bg-white p-0">
-      <img
-        src="/zippy-mascot.svg"
-        alt="Chotu Assistant"
-        className="size-full scale-150 object-cover"
-      />
+    <MessageAvatar className="size-8 min-w-8 border-0 p-0">
+      <AssistantAvatar className="size-full" />
     </MessageAvatar>
   );
 }
 
 /**
- * Chotu Assistant: a floating button on every authenticated page that
+ * Sous Assistant: a floating button on every authenticated page that
  * opens a right-hand Drawer (shadcn/vaul) with a streaming conversation.
  *
  * The message list is a shadcn `MessageScroller` (auto-scrolls to the newest
@@ -243,15 +239,15 @@ export default function ChatDrawer() {
     <>
       {/* Floating button — on every authenticated page. */}
       <Button
-        aria-label="Open Chotu Assistant (Ctrl+K)"
-        title="Chotu Assistant — Ctrl+K"
+        aria-label="Open Sous Assistant (Ctrl+K)"
+        title="Sous Assistant — Ctrl+K"
         onClick={() => setOpen(true)}
         className={cn(
-          "chat-fab fixed bottom-4 right-4 z-40 size-13 rounded-full shadow-lg transition-transform hover:scale-105",
+          "chat-fab fixed bottom-4 right-4 z-40 size-13 overflow-hidden rounded-full p-0 shadow-lg transition-transform hover:scale-105",
           open && "hidden",
         )}
       >
-        <EyeTracker shape="Ball" size={40} within="html" />
+        <AssistantAvatar className="size-full" />
       </Button>
 
       <DrawerRight open={open} onOpenChange={setOpen} className="gap-0 p-0">
@@ -259,40 +255,36 @@ export default function ChatDrawer() {
           <DrawerHeader className="border-b">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                {/* Chotu's profile picture — the Zippy mascot. The circle
-                    clips the square SVG and `scale-150` zooms past its
-                    pale-blue backdrop so the face fills the chip; the backdrop
-                    still covers the corners at that zoom, so no white shows. */}
-                <span className="size-8 shrink-0 overflow-hidden rounded-full border bg-white">
-                  <img
-                    src="/zippy-mascot.svg"
-                    alt="Chotu Assistant"
-                    className="size-full scale-150 object-cover"
-                  />
+                {/* Sous's profile picture — the chef avatar. */}
+                <span className="size-8 shrink-0 overflow-hidden rounded-full border">
+                  <AssistantAvatar className="size-full" />
                 </span>
                 <div>
-                  <DrawerTitle>Chotu Assistant</DrawerTitle>
+                  <DrawerTitle>Sous Assistant</DrawerTitle>
                   <DrawerDescription>
-                    Ask about your shop, or create products by chat
+                    Ask about your restaurant, or create items by chat
                   </DrawerDescription>
                 </div>
               </div>
               <div className="flex items-center gap-1">
                 {/* Fresh conversation: drops every message from this session
                     (the server keeps no history, so clearing is instant).
-                    Hidden while the chat is already empty. */}
-                {chat.messages.length > 0 && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Clear chat"
-                    title="Clear chat and start fresh"
-                    disabled={chat.isStreaming}
-                    onClick={chat.clear}
-                  >
-                    <Eraser className="size-4" />
-                  </Button>
-                )}
+                    Always visible, disabled only while there is nothing to
+                    clear or a reply is still streaming. */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Clear chat"
+                  title={
+                    chat.messages.length === 0
+                      ? "The chat is already empty"
+                      : "Clear chat and start fresh"
+                  }
+                  disabled={chat.messages.length === 0 || chat.isStreaming}
+                  onClick={chat.clear}
+                >
+                  <Eraser className="size-4" />
+                </Button>
                 <DrawerClose asChild>
                   <Button variant="ghost" size="icon" aria-label="Close chat">
                     <X className="size-4" />
@@ -310,9 +302,9 @@ export default function ChatDrawer() {
                     <EmptyMedia variant="icon">
                       <MessageCircleDashed />
                     </EmptyMedia>
-                    <EmptyTitle>Namaste! I can help you</EmptyTitle>
+                    <EmptyTitle>Namaste! I'm Sous</EmptyTitle>
                     <EmptyDescription>
-                      Create many products from a pasted list, explain how
+                      Create many items from a pasted list, explain how
                       billing and discounts work, or check stock, sales and
                       dashboard numbers.
                     </EmptyDescription>
@@ -359,7 +351,7 @@ export default function ChatDrawer() {
                           messageId={message.id}
                         >
                           <Message>
-                            <ChotuAvatar />
+                            <SousAvatar />
                             <MessageContent className="gap-3">
                               <AssistantMessage message={message} />
                             </MessageContent>

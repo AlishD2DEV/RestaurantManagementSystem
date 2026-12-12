@@ -46,12 +46,12 @@ export function SeasonalProductsCard() {
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>Seasonal Products</CardTitle>
+        <CardTitle>Seasonal Items</CardTitle>
         <CardDescription>
           <span className="hidden @[540px]/card:block">
-            Products that sell mostly in one month
+            Items that sell mostly in one month
           </span>
-          <span className="@[540px]/card:hidden">Peaking products</span>
+          <span className="@[540px]/card:hidden">Peaking items</span>
         </CardDescription>
         <CardAction>
           <Popover>
@@ -64,7 +64,7 @@ export function SeasonalProductsCard() {
                 </PopoverTrigger>
               </TooltipTrigger>
               <TooltipContent>
-                <p>View all seasonal products</p>
+                <p>View all seasonal items</p>
               </TooltipContent>
             </Tooltip>
 
@@ -73,7 +73,7 @@ export function SeasonalProductsCard() {
               align="end"
             >
               <div className="flex items-center justify-between border-b px-4 py-3">
-                <p className="text-sm font-semibold">All Products</p>
+                <p className="text-sm font-semibold">All Items</p>
                 <Badge variant="secondary" className="text-xs">
                   {products.length} total
                 </Badge>
@@ -145,7 +145,7 @@ export function SeasonalProductsCard() {
                 {seasonal.length}
               </span>
               <span className="text-sm text-muted-foreground">
-                seasonal product{seasonal.length === 1 ? "" : "s"}
+                seasonal item{seasonal.length === 1 ? "" : "s"}
               </span>
             </div>
 

@@ -31,12 +31,12 @@ const EmptyProductState = ({
 
       <div className="space-y-1.5">
         <h3 className="text-base font-semibold">
-          {isSearchEmpty ? "No products found" : "No products available"}
+          {isSearchEmpty ? "No items found" : "No items available"}
         </h3>
         <p className="max-w- text-sm text-muted-foreground">
           {isSearchEmpty
             ? `We couldn't find anything for "${searchTerm.trim()}". Try a different keyword or check another category.`
-            : "This category doesn't have any products yet. Select another category or add products to get started."}
+            : "This category doesn't have any items yet. Select another category or add items to get started."}
         </p>
       </div>
 

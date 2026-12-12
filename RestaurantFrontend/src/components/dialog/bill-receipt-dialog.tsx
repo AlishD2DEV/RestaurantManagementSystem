@@ -149,7 +149,7 @@ export function BillReceiptDialog({
                   fontFamily: "monospace",
                 }}
               >
-                ZIPPY POS BILLING SYSTEM
+                RESTAURANT BILLING SYSTEM
               </div>
               <div
                 className="muted"

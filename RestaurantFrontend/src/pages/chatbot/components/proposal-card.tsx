@@ -24,9 +24,9 @@ import { confirmProposal, cancelProposal } from "../service/service";
 import type { T_ItemResult, T_Proposal } from "../types/types";
 
 const TYPE_LABELS: Record<string, string> = {
-  create_products: "Create products",
+  create_products: "Create items",
   create_category: "Create category",
-  update_product: "Update product",
+  update_product: "Update item",
   update_category: "Update category",
   create_offer: "Create offer",
   update_offer: "Update offer",

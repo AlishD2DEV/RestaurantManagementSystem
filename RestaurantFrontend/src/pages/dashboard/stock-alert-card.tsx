@@ -44,7 +44,7 @@ export function StockAlertCard({ className }: { className?: string }) {
           ? `${outOfStock} out of stock`
           : `${rows.length} running low`
       }
-      viewAllTitle="Low stock products"
+      viewAllTitle="Low stock items"
       viewAll={<ListRows rows={rows} />}
       badge="Now"
       emptyTitle="All stocked up"

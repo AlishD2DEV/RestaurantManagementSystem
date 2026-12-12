@@ -19,7 +19,7 @@ export const chatStreamInputSchema = z.object({
     .array(chatMessageInputSchema)
     .min(1, "At least one message is required")
     .max(12, "Send at most 12 messages at a time"),
-  // Which language Chotu replies in. Old clients that don't send it get
+  // Which language Sous replies in. Old clients that don't send it get
   // English, the app's default.
   language: z
     .enum(["english", "ninglish", "nepali"], {

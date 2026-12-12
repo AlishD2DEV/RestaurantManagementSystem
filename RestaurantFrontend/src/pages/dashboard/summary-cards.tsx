@@ -170,7 +170,7 @@ export function SummaryCards({ range }: SummaryCardsProps) {
         className="sm:col-span-2 lg:col-span-2 xl:col-span-1"
         hint={
           stock.length === 0 ? (
-            <span className={TONE_TEXT.good}>All products stocked</span>
+            <span className={TONE_TEXT.good}>All items stocked</span>
           ) : (
             <span className={cn("font-medium", TONE_TEXT[stockTone])}>
               {outOfStock} out of stock · {stock.length - outOfStock} running

@@ -1,0 +1,19 @@
+{
+  "name": "restaurant-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Restaurant Management System — React frontend and Express/Prisma backend",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "dev:backend": "pnpm --dir RestaurantBackend dev",
+    "dev:frontend": "pnpm --dir RestaurantFrontend dev",
+    "build": "pnpm --dir RestaurantFrontend build",
+    "build:backend": "pnpm --dir RestaurantBackend build",
+    "start": "pnpm --dir RestaurantBackend start",
+    "test": "pnpm --dir RestaurantBackend test"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

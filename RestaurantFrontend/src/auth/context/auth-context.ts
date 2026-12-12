@@ -20,7 +20,9 @@ const defaultContext: AuthContextType = {
   isAuthenticated: false,
   isAdmin: false,
   loading: true,
-  login: async () => {},
+  login: async () => {
+    throw new Error("useAuth must be used inside AuthProvider");
+  },
   register: async () => "",
   logout: async () => {},
 };

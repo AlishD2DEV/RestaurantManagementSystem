@@ -102,7 +102,7 @@ const Categories = () => {
           [QUERY_KEYS.LOW_STOCK],
         ]}
         itemName="Category"
-        deactivateNote="All products and batches under this category will be hidden from billing until you activate it again. Their own status is not changed."
+        deactivateNote="All items and batches under this category will be hidden from billing until you activate it again. Their own status is not changed."
       />
     </div>
   );

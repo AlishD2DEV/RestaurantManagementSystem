@@ -2,8 +2,8 @@ import z from "zod";
 
 export const batchCreateInputSchema = z.object({
   productId: z
-    .string({ message: "Product ID is required" })
-    .min(1, "Product ID is required"),
+    .string({ message: "Item ID is required" })
+    .min(1, "Item ID is required"),
   // An empty value means "let the server generate the batch number"
   batchNumber: z
     .string()

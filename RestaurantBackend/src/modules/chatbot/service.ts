@@ -263,7 +263,7 @@ const buildCreateProductsPreview = async (
     if (!item.category) warnings.push("No category given");
     if (duplicateIndexes.has(index)) warnings.push("Duplicate of an earlier line");
     if (takenNames.has(item.name.trim().toLowerCase()))
-      warnings.push("A product with this name already exists");
+      warnings.push("An item with this name already exists");
     if (item.discountType && item.discount === undefined)
       warnings.push("Discount type without a value");
     if (
@@ -429,7 +429,7 @@ export const ChatProposalService = {
                       ? `${args.discountValue}% off`
                       : `${args.discountValue} off`,
                 },
-                { label: "Products", value: productIds.length ? `${productIds.length} selected` : "—" },
+                { label: "Items", value: productIds.length ? `${productIds.length} selected` : "—" },
                 { label: "Category", value: show(args.categoryId) },
                 { label: "Runs", value: `${show(args.startDate)} → ${show(args.endDate)}` },
               ],
@@ -486,7 +486,7 @@ export const ChatProposalService = {
           preview: {
             kind: "fields",
             fields: [
-              { label: "Product", value: product.name },
+              { label: "Item", value: product.name },
               { label: "Cost price", value: show(rawArgs.costPrice) },
               { label: "Selling price", value: show(rawArgs.price) },
               { label: "Quantity", value: show(rawArgs.quantity ?? 0) },

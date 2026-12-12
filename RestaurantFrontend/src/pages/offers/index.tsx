@@ -124,7 +124,7 @@ const Offers = () => {
             setIsDeleteDialogOpen(true);
           }}
           emptyTitle="No offers found"
-          emptyDescription="Create an offer to discount a category or a product."
+          emptyDescription="Create an offer to discount a category or an item."
           pagination={{ page, limit: 10, total, onPageChange: setPage }}
         />
       </div>

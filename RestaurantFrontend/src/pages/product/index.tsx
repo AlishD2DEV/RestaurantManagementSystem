@@ -52,10 +52,10 @@ const Products = () => {
   return (
     <div className="flex flex-1 flex-col px-5 py-2">
       <PageHeader
-        title="Products"
+        title="Items"
         breadCrumbItems={[
           { title: "Home", link: "/" },
-          { title: "Products", link: "/products" },
+          { title: "Items", link: "/product" },
         ]}
         createPage="/product/create"
       />
@@ -100,7 +100,7 @@ const Products = () => {
           })}
           isLoading={isLoading}
           onSearch={handleSearch}
-          searchPlaceholder="Search products..."
+          searchPlaceholder="Search items..."
           onEdit={(item) => `/product/${item.id}`}
           statusFilter={status}
           onStatusFilterChange={(value) => {
@@ -111,8 +111,8 @@ const Products = () => {
             setSelected(item);
             setIsStatusDialogOpen(true);
           }}
-          emptyTitle="No products found"
-          emptyDescription="Create a product or try a different search."
+          emptyTitle="No items found"
+          emptyDescription="Create an item or try a different search."
           pagination={{ page, limit: 10, total, onPageChange: setPage }}
         />
       </div>
@@ -128,8 +128,8 @@ const Products = () => {
           [QUERY_KEYS.BATCHES_LIST],
           [QUERY_KEYS.LOW_STOCK],
         ]}
-        itemName="Product"
-        deactivateNote="This product and all its batches will be hidden from billing until you activate it again. The batches' own status is not changed."
+        itemName="Item"
+        deactivateNote="This item and all its batches will be hidden from billing until you activate it again. The batches' own status is not changed."
       />
     </div>
   );

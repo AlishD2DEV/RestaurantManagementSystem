@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { T_Categories } from "@/pages/categories/service/service";
-import type { T_ProductsWithBatches } from "../types/types";
+import type { T_PickerProduct } from "../types/types";
 import ProductGrid from "./product-grid";
 
 const CATEGORIES_PER_PAGE = 10;
@@ -18,12 +18,12 @@ type ProductPickerProps = {
   isSearching: boolean;
   selectedCategoryId: string;
   onSelectCategory: (id: string) => void;
-  products: T_ProductsWithBatches[];
+  products: T_PickerProduct[];
   isProductsLoading: boolean;
   isProductsError: boolean;
   columnsClassName: string;
   cartProductIds: Set<string>;
-  onAdd: (product: T_ProductsWithBatches) => void;
+  onAdd: (product: T_PickerProduct) => void;
   headerActions?: React.ReactNode;
   className?: string;
 };

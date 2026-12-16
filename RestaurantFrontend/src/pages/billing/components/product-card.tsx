@@ -7,19 +7,19 @@ import {
 import { Info } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import type { T_ProductsWithBatches } from "../types/types";
+import type { T_PickerProduct } from "../types/types";
 import ProductThumb from "./product-thumb";
 
 type ProductCardProps = {
-  product: T_ProductsWithBatches;
+  product: T_PickerProduct;
   inCart?: boolean;
-  onAdd: (product: T_ProductsWithBatches) => void;
+  onAdd: (product: T_PickerProduct) => void;
 };
 
 /**
  * One product in the picker grid. The whole card is the tap target, so the
  * grid stays usable on a phone with a thumb.
- * Aggregated stock view only - no per-batch separate cards.
+ * Shows the item price and stock quantity directly.
  */
 const ProductCard = ({ product, inCart = false, onAdd }: ProductCardProps) => {
   const price = product.price;
@@ -104,32 +104,6 @@ const ProductCard = ({ product, inCart = false, onAdd }: ProductCardProps) => {
                   <span className="text-muted-foreground">In Stock</span>
                   <span className="font-medium">{stockQty}</span>
                 </div>
-                {product.batches?.length > 0 && (
-                  <div className="border-t pt-1.5">
-                    <p className="mb-1 text-xs font-medium text-muted-foreground">
-                      Batches
-                    </p>
-                    {product.batches.map((batch) => (
-                      <div
-                        key={batch.id}
-                        className="flex items-center justify-between rounded px-1 py-0.5 text-xs"
-                      >
-                        <span className="font-mono">{batch.batchNumber}</span>
-                        <span className="flex items-center gap-2">
-                          <span>Rs. {batch.price}</span>
-                          <span
-                            className={cn(
-                              "text-muted-foreground",
-                              batch.quantity <= 0 && "text-destructive",
-                            )}
-                          >
-                            {batch.quantity} in stock
-                          </span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             </PopoverContent>
           </Popover>

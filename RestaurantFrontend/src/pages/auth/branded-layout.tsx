@@ -26,7 +26,7 @@ const BrandedLayout = () => (
     <div className="flex gap-5 text-[11px] uppercase tracking-[0.2em] text-primary-foreground/60">
       <span>Floor</span>
       <span>Kitchen</span>
-      <span>Billing</span>
+      <span>Orders</span>
     </div>
   </div>
 );
@@ -40,7 +40,7 @@ export const BrandedBanner = () => (
     <div>
       <p className="text-sm font-semibold">Restaurant</p>
       <p className="text-[11px] text-primary-foreground/75">
-        Floor, kitchen and billing
+        Floor, kitchen and orders
       </p>
     </div>
   </div>

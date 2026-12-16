@@ -4,7 +4,6 @@ import { Prisma } from "@/generated/prisma/client";
 import { round2 } from "@/utils/discounts";
 import { LOW_STOCK_THRESHOLD } from "@/constants/constant";
 import { calculateSkipAndTake } from "@/utils/queryFilters";
-import { resolveSellingPrice } from "@/utils/pricing";
 import { sellableProduct } from "@/utils/activeStatus";
 /**
  * The numbers behind the dashboard.
@@ -304,10 +303,7 @@ export const DashboardService = {
   },
 
   /**
-   * Gross profit and margin.
-   *
-   * The cost price lives on the batch a sale was drawn from, so profit is
-   * only known for the lines that still name their batch.
+   * Gross profit and margin: the cost price lives on the item itself.
    */
   getProfitAndMargin: async (userId: string, window?: T_DateWindow) => {
     const items = await prismaMain.billItem.findMany({
@@ -315,7 +311,7 @@ export const DashboardService = {
       select: {
         quantity: true,
         total: true,
-        batch: { select: { costPrice: true } },
+        product: { select: { costPrice: true } },
       },
     });
 
@@ -324,7 +320,7 @@ export const DashboardService = {
 
     for (const item of items) {
       revenue += item.total;
-      cost += item.batch.costPrice * item.quantity;
+      cost += (item.product?.costPrice ?? 0) * item.quantity;
     }
 
     const profit = revenue - cost;
@@ -792,27 +788,17 @@ export const DashboardService = {
   getStockAlerts: async (userId: string) => {
     const products = await prismaMain.product.findMany({
       where: { userId, ...sellableProduct },
-      include: {
-        batches: { where: { active: true }, orderBy: { createdAt: "asc" } },
-      },
       orderBy: { name: "asc" },
     });
 
     return products
-      .map((product) => {
-        const stock = product.batches.reduce(
-          (sum, batch) => sum + batch.quantity,
-          0,
-        );
-        return {
-          id: product.id,
-          name: product.name,
-          shortName: product.shortName,
-          quantity: stock,
-          price: resolveSellingPrice(product.batches),
-          batchCount: product.batches.length,
-        };
-      })
+      .map((product) => ({
+        id: product.id,
+        name: product.name,
+        shortName: product.shortName,
+        quantity: product.quantity,
+        price: product.price,
+      }))
       .filter((product) => product.quantity <= LOW_STOCK_THRESHOLD);
   },
 
@@ -835,7 +821,7 @@ export const DashboardService = {
             id: true,
             name: true,
             shortName: true,
-            batches: { select: { price: true, quantity: true } },
+            price: true,
           },
         },
       },
@@ -859,7 +845,7 @@ export const DashboardService = {
         productId: product.id,
         name: product.name,
         shortName: product.shortName,
-        price: resolveSellingPrice(product.batches),
+        price: product.price,
         totalQuantitySold: 0,
         revenue: 0,
       };

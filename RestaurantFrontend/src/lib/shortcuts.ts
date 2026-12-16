@@ -11,9 +11,9 @@ export const HELP_ROUTE = "/help";
 /** Alt + 1 … Alt + 7, in the same order as the sidebar. */
 export const NAV_SHORTCUT_ROUTES = [
   "/tables",
+  "/take-order",
   "/orders",
   "/dashboard",
-  "/billing",
   "/bill",
   "/product",
   "/category",
@@ -23,7 +23,6 @@ export const NAV_SHORTCUT_ROUTES = [
 export const CREATE_ROUTES: Record<string, string> = {
   "/category": "/category/create",
   "/product": "/product/create",
-  "/batch": "/batch/create",
   "/offer": "/offer/create",
 };
 
@@ -65,7 +64,7 @@ export const SHORTCUT_GROUPS: T_ShortcutGroup[] = [
         ],
         separator: "to",
         description:
-          "Go to Tables, Orders, Dashboard, Billing, Bills, Items, Categories",
+          "Go to Tables, Take Order, Orders, Dashboard, Bills, Items, Categories",
       },
       {
         combos: [["Mod", "K"]],
@@ -76,18 +75,18 @@ export const SHORTCUT_GROUPS: T_ShortcutGroup[] = [
   {
     id: "lists",
     title: "List pages",
-    description: "Categories, Items, Batches and Offers.",
+    description: "Categories, Items and Offers.",
     shortcuts: [
       {
         combos: [["Alt", "N"]],
-        description: "Create a new category, item, batch or offer",
+        description: "Create a new category, item or offer",
       },
     ],
   },
   {
-    id: "billing",
-    title: "Billing",
-    description: "On the billing screen.",
+    id: "ordering",
+    title: "Take Order",
+    description: "On the table order screen.",
     shortcuts: [
       {
         combos: [["/"]],
@@ -114,12 +113,12 @@ export const SHORTCUT_GROUPS: T_ShortcutGroup[] = [
   {
     id: "dialogs",
     title: "Dialogs",
-    description: "Cart, edit quantity and receipt windows.",
+    description: "Cart, edit quantity, payment and receipt windows.",
     shortcuts: [
       {
         combos: [["Esc"]],
         description:
-          "Close or cancel (in the billing search box it clears the search)",
+          "Close or cancel (in the item search box it clears the search)",
       },
       {
         combos: [["Enter"]],

@@ -14,11 +14,9 @@ import z from "zod";
 import { prismaMain } from "@/lib/prismaClient";
 import { ProductService } from "@/modules/product/service";
 import { CategoryService } from "@/modules/categories/service";
-import { BatchService } from "@/modules/batch/service";
 import { OfferService } from "@/modules/offer/service";
 import { BillService } from "@/modules/bill/service";
 import { DashboardService } from "@/modules/dashboard/service";
-import { resolveSellingPrice } from "@/utils/pricing";
 import { searchKnowledge } from "./knowledge";
 
 const MAX_ROWS = 50;
@@ -77,7 +75,7 @@ export const readToolDefs: T_ToolDef[] = [
   {
     name: "search_products",
     description:
-      "Search items by name, short code or category. Returns id, name, short name, category, current selling price and stock. Use get_product_details for batches.",
+      "Search items by name, short code or category. Returns id, name, short name, category, current selling price and stock. Use get_product_details for cost price too.",
     schema: z.object({
       search: z.string().max(100).optional(),
       limit: z.number().int().min(1).max(MAX_ROWS).optional(),
@@ -86,7 +84,7 @@ export const readToolDefs: T_ToolDef[] = [
   {
     name: "get_product_details",
     description:
-      "One item with all its batches (number, cost, price, quantity, active), its total stock and its current selling price. Give productId, or name if you only know the name.",
+      "One item with its selling price, cost price, stock quantity, category and discount settings. Give productId, or name if you only know the name.",
     schema: z.object({
       productId: z.string().min(1).max(64).optional(),
       name: z.string().min(1).max(100).optional(),
@@ -101,7 +99,7 @@ export const readToolDefs: T_ToolDef[] = [
   {
     name: "get_sales_summary",
     description:
-      "Revenue and bills per day plus profit and margin for a date range (YYYY-MM-DD, inclusive). Without dates: last 30 days. Use for sales-by-period and profit questions.",
+      "Revenue and bills per day plus profit and margin for an explicit date range (YYYY-MM-DD, inclusive). Without dates: last 30 days. Use for custom date-range sales/profit questions only. For headline numbers (today, yesterday, this month, all time) or 'dashboard summary', call get_dashboard_summary instead.",
     schema: z.object({
       from: z.string().regex(dayString).optional(),
       to: z.string().regex(dayString).optional(),
@@ -229,14 +227,14 @@ const executeReadTool = async (
             active: boolean;
             category?: { name: string };
             price?: number;
-            totalQuantity?: number;
+            quantity?: number;
           }) => ({
             id: product.id,
             name: product.name,
             shortName: product.shortName,
             category: product.category?.name,
             price: product.price,
-            stock: product.totalQuantity,
+            stock: product.quantity,
             active: product.active,
           }),
         ),
@@ -254,7 +252,6 @@ const executeReadTool = async (
       if (!productId) return JSON.stringify({ error: "productId or name is required" });
 
       const product = await ProductService.getById(productId, userId);
-      const batches = await BatchService.getByProductId(productId, userId);
       return asJson({
         id: product.id,
         name: product.name,
@@ -264,17 +261,9 @@ const executeReadTool = async (
         discountType: product.discountType,
         discount: product.discount,
         image: product.image,
-        stock: batches.reduce((sum, batch) => sum + Number(batch.quantity), 0),
-        sellingPrice: resolveSellingPrice(batches),
-        batches: batches.map((batch) => ({
-          id: batch.id,
-          batchNumber: batch.batchNumber,
-          costPrice: batch.costPrice,
-          price: batch.price,
-          quantity: batch.quantity,
-          active: batch.active,
-          createdAt: batch.createdAt,
-        })),
+        stock: product.quantity,
+        sellingPrice: product.price,
+        costPrice: product.costPrice,
       });
     }
 
@@ -485,6 +474,9 @@ export const proposeToolDefs: T_ToolDef[] = [
       name: z.string().min(1).max(100).optional(),
       shortName: z.string().min(1).max(5).optional(),
       categoryId: z.string().min(1).max(64).optional(),
+      price: z.number().positive().optional(),
+      costPrice: z.number().nonnegative().optional(),
+      quantity: z.number().nonnegative().optional(),
       discountType: discountType.nullable().optional(),
       discount: z.number().nonnegative().nullable().optional(),
       active: z.boolean().optional(),
@@ -532,30 +524,6 @@ export const proposeToolDefs: T_ToolDef[] = [
       active: z.boolean().optional(),
       startDate: z.string().regex(dayString).nullable().optional(),
       endDate: z.string().regex(dayString).nullable().optional(),
-    }),
-  },
-  {
-    name: "propose_add_batch",
-    description:
-      "Propose adding a batch (restock) to a product: cost price, selling price and quantity.",
-    schema: z.object({
-      productId: z.string().min(1).max(64),
-      costPrice: z.number().positive(),
-      price: z.number().positive(),
-      quantity: z.number().nonnegative().optional(),
-      batchNumber: z.string().max(50).optional(),
-    }),
-  },
-  {
-    name: "propose_update_batch",
-    description: "Propose editing a batch (price, quantity, batch number, active).",
-    schema: z.object({
-      batchId: z.string().min(1).max(64),
-      batchNumber: z.string().max(50).optional(),
-      costPrice: z.number().positive().optional(),
-      price: z.number().positive().optional(),
-      quantity: z.number().nonnegative().optional(),
-      active: z.boolean().optional(),
     }),
   },
 ];

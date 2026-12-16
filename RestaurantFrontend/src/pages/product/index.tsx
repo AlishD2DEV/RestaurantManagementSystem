@@ -19,6 +19,8 @@ const TABLE_HEADS: T_TableHead<T_Products>[] = [
   { key: "name", headName: "Name", minWidth: 180 },
   { key: "shortName", headName: "Short Name", minWidth: 140 },
   { key: "category", headName: "Category", minWidth: 160 },
+  { key: "price", headName: "Price", minWidth: 110 },
+  { key: "quantity", headName: "Stock", minWidth: 90 },
   { key: "active", headName: "Status", minWidth: 150 },
   { key: "createdAt", headName: "Created At", minWidth: 140 },
   { key: "updatedAt", headName: "Updated At", minWidth: 140 },
@@ -74,6 +76,8 @@ const Products = () => {
             name: p.name,
             shortName: p.shortName,
             category: <Badge>{p.category?.name}</Badge>,
+            price: `Rs. ${p.price.toLocaleString()}`,
+            quantity: p.quantity,
             // A product is only sellable while its category is active too.
             active: (
               <div className="flex items-center gap-2">
@@ -125,11 +129,10 @@ const Products = () => {
         onToggle={setProductStatus}
         queryKeysToInvalidate={[
           [QUERY_KEYS.PRODUCT_LIST],
-          [QUERY_KEYS.BATCHES_LIST],
           [QUERY_KEYS.LOW_STOCK],
         ]}
         itemName="Item"
-        deactivateNote="This item and all its batches will be hidden from billing until you activate it again. The batches' own status is not changed."
+        deactivateNote="This item will be hidden from ordering and billing until you activate it again."
       />
     </div>
   );

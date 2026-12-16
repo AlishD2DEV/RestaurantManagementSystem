@@ -8,10 +8,8 @@ export const UrlConstants = {
   CATEGORY_URL: "/category",
   // Product Routes
   PRODUCT_URL: "/product",
-  // Billing Routes
+  // Bill Routes
   BILLING_URL: "/bill",
-  // Batch Routes
-  BATCH_URL: "/batch",
   // Dashboard Routes
   DASHBOARD_SUMMARY_URL: "/dashboard/summary",
   DASHBOARD_REVENUE_TREND_URL: "/dashboard/revenue-trend",

@@ -114,11 +114,11 @@ const ProductVisualField = ({
   const caption =
     mode === "image"
       ? image
-        ? "Billing will show the uploaded image."
-        : "No image yet — billing will show the icon below."
+        ? "The item picker will show the uploaded image."
+        : "No image yet — the item picker will show the icon below."
       : icon
-        ? "Billing will show this icon when there's no image."
-        : "No icon selected — billing shows a default package icon.";
+        ? "The item picker will show this icon when there's no image."
+        : "No icon selected — the item picker shows a default package icon.";
 
   return (
     <div className="flex flex-col gap-3">

@@ -1,5 +1,5 @@
 import AlertHandler from "@/components/common/alert-handler";
-import type { T_ProductsWithBatches } from "../types/types";
+import type { T_PickerProduct } from "../types/types";
 import ProductCard from "./product-card";
 import EmptyProductState from "./empty-product-state";
 import { ProductGridSkeleton } from "./product-card-skeleton";
@@ -18,14 +18,14 @@ const ProductGrid = ({
   cartProductIds,
   onAdd,
 }: {
-  products: T_ProductsWithBatches[];
+  products: T_PickerProduct[];
   isLoading: boolean;
   isError: boolean;
   isSearching: boolean;
   searchTerm?: string;
   columnsClassName: string;
   cartProductIds: Set<string>;
-  onAdd: (product: T_ProductsWithBatches) => void;
+  onAdd: (product: T_PickerProduct) => void;
 }) => {
   if (isLoading) {
     return (

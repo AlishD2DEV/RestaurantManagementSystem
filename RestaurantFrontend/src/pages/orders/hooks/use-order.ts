@@ -19,12 +19,11 @@ import {
 import { getAllOffers, type T_Offer } from "@/pages/offers/service/service";
 import type {
   T_BillingItem,
-  T_ProductsWithBatches,
+  T_PickerProduct,
   T_ShowBillingItem,
 } from "@/pages/billing/types/types";
 import {
   applyOfferToPrice,
-  resolveBatch,
   resolveBestOfferForProduct,
   round2,
 } from "@/pages/billing/utils/billing-functions";
@@ -33,10 +32,10 @@ import { addOrderItems, createOrder } from "../service/service";
 /**
  * The product picker + local cart behind the table order screen.
  *
- * Same product/category/offer queries and cart maths as the billing screen
- * (the POS UI is reused as-is); only the checkout differs: instead of
- * creating a Bill immediately, "Add to order" creates the order on the table
- * or appends to the order that is already open.
+ * Same product/category/offer queries and cart maths as the ordering flow;
+ * only the checkout differs: instead of creating a Bill immediately,
+ * "Add to Order" creates the order on the table or appends to the order that
+ * is already open.
  */
 export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
   const { tableId, orderId } = args;
@@ -81,7 +80,7 @@ export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
   });
 
   const isSearching = !!debouncedSearch;
-  const products: T_ProductsWithBatches[] = isSearching
+  const products: T_PickerProduct[] = isSearching
     ? ((getProductBySearchQuery.data?.data?.data ?? []) as T_Products[])
     : ((getProductByCategoryQuery.data ?? []) as T_ProductsByCategory[]);
   const isProductsLoading = isSearching
@@ -116,8 +115,7 @@ export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
   );
 
   const buildVisibleItem = (
-    product: T_ProductsWithBatches,
-    batch: { batchId?: string; batchNumber?: string; price: number; stockQuantity: number },
+    product: T_PickerProduct,
     quantity: number,
   ): T_ShowBillingItem => {
     const base: T_ShowBillingItem = {
@@ -126,17 +124,15 @@ export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
       categoryName: product.category?.name ?? "—",
       imageUrl: product.image ?? null,
       icon: product.icon ?? null,
-      price: batch.price,
+      price: product.price,
       quantity,
-      total: batch.price * quantity,
-      stockQuantity: batch.stockQuantity,
-      batchId: batch.batchId,
-      batchNumber: batch.batchNumber,
+      total: product.price * quantity,
+      stockQuantity: product.quantity,
     };
     const offer = resolveBestOfferForProduct(product, liveOffers);
     if (offer) {
       const unitDiscount = applyOfferToPrice(
-        batch.price,
+        product.price,
         offer.discountType,
         offer.discountValue,
       ).discount;
@@ -152,8 +148,7 @@ export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
     return base;
   };
 
-  const handleAddProduct = (product: T_ProductsWithBatches) => {
-    const batch = resolveBatch(product);
+  const handleAddProduct = (product: T_PickerProduct) => {
     const existing = cartItems.find((i) => i.productId === product.id);
     if (existing) {
       if (existing.quantity >= existing.stockQuantity) {
@@ -169,7 +164,7 @@ export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
       );
       return;
     }
-    setCartItems((prev) => [...prev, buildVisibleItem(product, batch, 1)]);
+    setCartItems((prev) => [...prev, buildVisibleItem(product, 1)]);
   };
 
   /**
@@ -206,8 +201,6 @@ export const useOrderCart = (args: { tableId: string; orderId?: string }) => {
     cartItems.map((item) => ({
       productId: item.productId,
       quantity: item.quantity,
-      batchId: item.batchId,
-      batchNumber: item.batchNumber,
     }));
 
   const addToOrderMutation = useMutation({

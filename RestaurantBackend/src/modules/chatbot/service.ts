@@ -17,7 +17,6 @@ import { Prisma } from "@/generated/prisma/client";
 import { CustomError, ValidationError } from "@/errors/CustomError";
 import { ProductService } from "@/modules/product/service";
 import { CategoryService } from "@/modules/categories/service";
-import { BatchService } from "@/modules/batch/service";
 import { OfferService } from "@/modules/offer/service";
 import {
   validateProductCreate,
@@ -27,10 +26,6 @@ import {
   categoryCreateInputSchema,
   type T_CategoryCreateInput,
 } from "@/modules/categories/validator";
-import {
-  batchCreateInputSchema,
-  batchUpdateInputSchema,
-} from "@/modules/batch/validator";
 import {
   offerCreateInputSchema,
   offerUpdateInputSchema,
@@ -55,8 +50,6 @@ export const PROPOSAL_TYPES = [
   "update_category",
   "create_offer",
   "update_offer",
-  "add_batch",
-  "update_batch",
 ] as const;
 export type T_ProposalType = (typeof PROPOSAL_TYPES)[number];
 
@@ -153,7 +146,6 @@ const label = (field: string) =>
     costPrice: "Cost price",
     price: "Price",
     quantity: "Quantity",
-    batchNumber: "Batch number",
     description: "Description",
     discountValue: "Discount value",
     startDate: "Start date",
@@ -360,13 +352,33 @@ export const ChatProposalService = {
         const args = rawArgs as { productId: string } & Record<string, unknown>;
         const existing = await ProductService.getById(args.productId, userId);
         const after: Record<string, unknown> = { ...existing };
-        for (const field of ["name", "shortName", "categoryId", "discountType", "discount", "active"]) {
+        for (const field of [
+          "name",
+          "shortName",
+          "categoryId",
+          "price",
+          "costPrice",
+          "quantity",
+          "discountType",
+          "discount",
+          "active",
+        ]) {
           if (args[field] !== undefined) after[field] = args[field];
         }
         const diffs = diffFields(
           existing as unknown as Record<string, unknown>,
           after,
-          ["name", "shortName", "categoryId", "discountType", "discount", "active"],
+          [
+            "name",
+            "shortName",
+            "categoryId",
+            "price",
+            "costPrice",
+            "quantity",
+            "discountType",
+            "discount",
+            "active",
+          ],
         );
         if (!diffs.length) throw new ValidationError({ changes: "Nothing to change" });
         // Show the category by name, not by id.
@@ -478,42 +490,6 @@ export const ChatProposalService = {
         break;
       }
 
-      case "add_batch": {
-        const args = rawArgs as { productId: string };
-        const product = await ProductService.getById(args.productId, userId);
-        payload = {
-          args,
-          preview: {
-            kind: "fields",
-            fields: [
-              { label: "Item", value: product.name },
-              { label: "Cost price", value: show(rawArgs.costPrice) },
-              { label: "Selling price", value: show(rawArgs.price) },
-              { label: "Quantity", value: show(rawArgs.quantity ?? 0) },
-              { label: "Batch number", value: show(rawArgs.batchNumber ?? "auto") },
-            ],
-          },
-          warnings: [],
-        };
-        break;
-      }
-
-      case "update_batch": {
-        const args = rawArgs as { batchId: string } & Record<string, unknown>;
-        const existing = await BatchService.getById(args.batchId, userId);
-        const after: Record<string, unknown> = { ...existing };
-        for (const field of ["batchNumber", "costPrice", "price", "quantity", "active"])
-          if (args[field] !== undefined) after[field] = args[field];
-        const diffs = diffFields(
-          existing as unknown as Record<string, unknown>,
-          after,
-          ["batchNumber", "costPrice", "price", "quantity", "active"],
-        );
-        if (!diffs.length) throw new ValidationError({ changes: "Nothing to change" });
-        payload = { args, preview: { kind: "diff", diffs }, warnings: [] };
-        break;
-      }
-
       default:
         throw new ValidationError({ type: "Unknown proposal type" });
     }
@@ -593,14 +569,12 @@ export const ChatProposalService = {
                 (payload.preview as { kind: "rows"; rows: T_PreviewRow[] }).rows[index]
                   ?.shortName ?? "",
               categoryId: entry.categoryId!,
+              price: item.price,
+              costPrice: item.costPrice,
+              quantity: item.quantity,
               discountType: item.discountType ?? null,
               discount: item.discount ?? null,
               active: item.active,
-              batch: {
-                costPrice: item.costPrice ?? 0,
-                price: item.price ?? 0,
-                quantity: item.quantity ?? 0,
-              },
             });
             // costPrice/price of 0 only happen when the model left them out;
             // the validator rejects them, which is exactly the per-row error
@@ -643,6 +617,9 @@ export const ChatProposalService = {
           name: (changes.name as string) ?? existing.name,
           shortName: (changes.shortName as string) ?? existing.shortName,
           categoryId: (changes.categoryId as string) ?? existing.categoryId,
+          price: (changes.price as number | undefined) ?? existing.price,
+          costPrice: (changes.costPrice as number | undefined) ?? existing.costPrice,
+          quantity: (changes.quantity as number | undefined) ?? existing.quantity,
           discountType:
             changes.discountType !== undefined
               ? (changes.discountType as "Exact" | "Percentage" | null)
@@ -726,54 +703,6 @@ export const ChatProposalService = {
         results = [
           { index: 1, name: updated.name, ok: true, message: "Updated", id: updated.id },
         ];
-        break;
-      }
-
-      case "add_batch": {
-        const input = batchCreateInputSchema.parse(args);
-        const product = await ProductService.getById(input.productId, userId);
-        try {
-          const batch = await BatchService.create(input, userId);
-          results = [
-            { index: 1, name: `${product.name} batch`, ok: true, message: "Added", id: batch.id },
-          ];
-        } catch (error) {
-          results = [
-            { index: 1, name: `${product.name} batch`, ok: false, message: errorMessage(error) },
-          ];
-        }
-        break;
-      }
-
-      case "update_batch": {
-        const { batchId, ...changes } = args as { batchId: string } & Record<string, unknown>;
-        const input = batchUpdateInputSchema.parse(changes);
-        const existing = await BatchService.getById(batchId, userId);
-        try {
-          const batch = await BatchService.update(batchId, input, userId);
-          const preview = (proposal.payload as T_ProposalPayload).preview;
-          const diffs = preview.kind === "diff" ? preview.diffs : [];
-          results = [
-            {
-              index: 1,
-              name: `${existing.product.name} ${existing.batchNumber ?? ""}`.trim(),
-              ok: true,
-              message: diffs.length
-                ? diffs.map((row) => `${row.field}: ${row.from} → ${row.to}`).join("; ")
-                : "Updated",
-              id: batch.id,
-            },
-          ];
-        } catch (error) {
-          results = [
-            {
-              index: 1,
-              name: `${existing.product.name} ${existing.batchNumber ?? ""}`.trim(),
-              ok: false,
-              message: errorMessage(error),
-            },
-          ];
-        }
         break;
       }
 

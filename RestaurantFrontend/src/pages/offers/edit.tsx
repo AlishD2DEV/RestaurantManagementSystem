@@ -94,7 +94,7 @@ const EditOffer = () => {
 
   return (
     <div className="p-5">
-      <title>Edit Offer | Billing System</title>
+      <title>Edit Offer | Restaurant Management</title>
       <PageHeader
         title="Edit Offer"
         breadCrumbItems={[

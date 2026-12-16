@@ -2,10 +2,9 @@ import * as React from "react";
 
 import {
   LayoutDashboardIcon,
-  ShoppingCartIcon,
+  ClipboardListIcon,
   PackageIcon,
   TagsIcon,
-  CalendarClock,
   ReceiptIcon,
   BadgePercentIcon,
   KeyboardIcon,
@@ -43,6 +42,11 @@ const FLOOR_NAV: T_NavItem[] = [
     icon: LayoutGridIcon,
   },
   {
+    title: "Take Order",
+    url: "/take-order",
+    icon: ClipboardListIcon,
+  },
+  {
     title: "Orders",
     url: "/orders",
     icon: ListOrderedIcon,
@@ -54,11 +58,6 @@ const ADMIN_NAV: T_NavItem[] = [
     title: "Dashboard",
     url: "/dashboard",
     icon: LayoutDashboardIcon,
-  },
-  {
-    title: "Billing",
-    url: "/billing",
-    icon: ShoppingCartIcon,
   },
   {
     title: "Bills",
@@ -74,11 +73,6 @@ const ADMIN_NAV: T_NavItem[] = [
     title: "Categories",
     url: "/category",
     icon: TagsIcon,
-  },
-  {
-    title: "Batches",
-    url: "/batch",
-    icon: CalendarClock,
   },
   {
     title: "Offers",

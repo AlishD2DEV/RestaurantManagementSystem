@@ -90,7 +90,7 @@ const Bills = () => {
             setIsDeleteDialogOpen(true);
           }}
           emptyTitle="No bills found"
-          emptyDescription="Bills you create from the billing screen will appear here."
+          emptyDescription="Bills settled from orders will appear here."
           pagination={{ page, limit: LIMIT, total, onPageChange: setPage }}
         />
       </div>

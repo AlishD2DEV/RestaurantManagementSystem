@@ -6,24 +6,24 @@ Shortcuts work on every page after sign-in. "Mod" means Ctrl on Windows/Linux an
 
 - `?` or `F1` — open this Help page.
 - `Mod+B` — show or hide the sidebar.
-- `Alt+1` to `Alt+7` — jump to Dashboard, Categories, Items, Batches, Offers, Billing, Bills (same order as the sidebar).
+- `Alt+1` to `Alt+7` — jump to Tables, Take Order, Orders, Dashboard, Bills, Items, Categories (same order as the sidebar).
 - `Mod+K` — open the Sous Assistant drawer.
 
-## List pages (Categories, Items, Batches, Offers)
+## List pages (Categories, Items, Offers)
 
 - `Alt+N` — open that page's create form.
 
-## Billing screen
+## Take Order / Order screen
 
 - `/` — jump to the item search.
 - `←` / `→` — previous / next category.
 - `Alt+C` — open or close the cart.
-- `Mod+Enter` — create the bill (while the cart is open).
-- `Enter` or `Space` — add the focused item to the bill.
+- `Mod+Enter` — save the order / create the bill (while the cart is open).
+- `Enter` or `Space` — add the focused item to the order/bill.
 
 ## Dialogs
 
-- `Esc` — close or cancel (in the billing search box it clears the search).
+- `Esc` — close or cancel (in the item search box it clears the search).
 - `Enter` — save, in the edit quantity dialog.
 
 ## Sous Assistant

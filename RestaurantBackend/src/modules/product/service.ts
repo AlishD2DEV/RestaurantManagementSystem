@@ -1,14 +1,12 @@
 import { prismaMain } from "@/lib/prismaClient";
 import { Prisma } from "@/generated/prisma/client";
 import { CustomError, ValidationError } from "@/errors/CustomError";
-import { dateStamp } from "@/utils/batchNumber";
 import { T_ProductCreateInput, T_ProductUpdateInput } from "./validator";
 
 import {
   calculateSkipAndTake,
   containsInsensitive,
 } from "@/utils/queryFilters";
-import { resolveSellingPrice } from "@/utils/pricing";
 import { nextActive, sellableProduct } from "@/utils/activeStatus";
 import {
   effectiveUnitPrice,
@@ -19,39 +17,12 @@ import {
 } from "@/utils/discounts";
 import { deleteProductImage } from "@/lib/upload";
 
-const productInclude = (activeOnly = false) =>
-  ({
-    category: true,
-    batches: {
-      where: activeOnly ? { active: true } : undefined,
-      orderBy: { createdAt: "asc" },
-    },
-  }) satisfies Prisma.ProductInclude;
+const productInclude = {
+  category: true,
+} satisfies Prisma.ProductInclude;
 
 const activeWhere = (active?: boolean): Prisma.ProductWhereInput =>
   active === true ? sellableProduct : active === false ? { active: false } : {};
-
-const withBillingFields = <
-  T extends {
-    batches: {
-      costPrice: number;
-      price: number;
-      quantity: number;
-      active: boolean;
-    }[];
-  },
->(
-  product: T,
-) => {
-  const batches = product.batches;
-  const sellable = batches.filter((batch) => batch.active);
-  return {
-    ...product,
-    price: resolveSellingPrice(sellable),
-    quantity: sellable.reduce((sum, batch) => sum + batch.quantity, 0),
-    batches,
-  };
-};
 
 const withDiscountedPrice = <
   T extends {
@@ -139,22 +110,22 @@ export const ProductService = {
       where,
       skip,
       take,
-      include: productInclude(active === true),
+      include: productInclude,
       orderBy: { name: "asc" },
     });
     const total = await prismaMain.product.count({ where });
     const offers = await loadApplicableOffers(userId);
 
     return {
-      products: products
-        .map(withBillingFields)
-        .map((product) => withDiscountedPrice(product, offers)),
+      products: products.map((product) =>
+        withDiscountedPrice(product, offers),
+      ),
       pagination: { page, limit, total },
     };
   },
 
   create: async (data: T_ProductCreateInput, userId: string) => {
-    const { name, shortName, categoryId, batch } = data;
+    const { name, shortName, categoryId } = data;
     await assertUnique(userId, { name, shortName });
     await assertCategory(categoryId, userId);
 
@@ -164,30 +135,23 @@ export const ProductService = {
         shortName,
         categoryId,
         userId,
+        price: data.price,
+        costPrice: data.costPrice,
+        quantity: data.quantity ?? 0,
         discountType: data.discountType ?? null,
         discount: data.discount ?? null,
         image: data.image ?? null,
         icon: data.icon ?? null,
         active: data.active,
-        ...(batch && {
-          batches: {
-            create: {
-              batchNumber: `${dateStamp()}-01`,
-              costPrice: batch.costPrice,
-              price: batch.price,
-              quantity: batch.quantity,
-            },
-          },
-        }),
       },
-      include: productInclude(),
+      include: productInclude,
     });
   },
 
   getById: async (productId: string, userId: string) => {
     const product = await prismaMain.product.findFirst({
       where: { id: productId, userId },
-      include: productInclude(),
+      include: productInclude,
     });
     if (!product) throw new CustomError("Product not found", 404);
     return product;
@@ -216,6 +180,9 @@ export const ProductService = {
         name: data.name,
         shortName: data.shortName,
         categoryId: data.categoryId,
+        ...(data.price !== undefined && { price: data.price }),
+        ...(data.costPrice !== undefined && { costPrice: data.costPrice }),
+        ...(data.quantity !== undefined && { quantity: data.quantity }),
         ...(data.discountType !== undefined && {
           discountType: data.discountType,
         }),
@@ -224,7 +191,7 @@ export const ProductService = {
         ...(data.icon !== undefined && { icon: data.icon }),
         ...(data.active !== undefined && { active: data.active }),
       },
-      include: productInclude(),
+      include: productInclude,
     });
 
     // Delete old file AFTER successful DB update, always
@@ -238,13 +205,13 @@ export const ProductService = {
   getByName: async (name: string, userId: string) =>
     prismaMain.product.findFirst({
       where: { name, userId },
-      include: productInclude(),
+      include: productInclude,
     }),
 
   getByShortName: async (shortName: string, userId: string) =>
     prismaMain.product.findFirst({
       where: { shortName, userId },
-      include: productInclude(),
+      include: productInclude,
     }),
 
   getByCategoryId: async (
@@ -255,14 +222,13 @@ export const ProductService = {
     const [products, offers] = await Promise.all([
       prismaMain.product.findMany({
         where: { categoryId, userId, ...activeWhere(active) },
-        include: productInclude(active === true),
+        include: productInclude,
         orderBy: { createdAt: "desc" },
       }),
       loadApplicableOffers(userId),
     ]);
 
     return products
-      .map(withBillingFields)
       .map((product) => withDiscountedPrice(product, offers));
   },
 
@@ -275,7 +241,7 @@ export const ProductService = {
     return await prismaMain.product.update({
       where: { id: productId },
       data: { active: nextActive(product.active, requested) },
-      include: productInclude(),
+      include: productInclude,
     });
   },
 
@@ -297,7 +263,7 @@ export const ProductService = {
         error.code === "P2003"
       )
         throw new CustomError(
-          "This product has sold batches in bills and can't be deleted",
+          "This item has been sold in bills and can't be deleted",
           400,
         );
       throw error;

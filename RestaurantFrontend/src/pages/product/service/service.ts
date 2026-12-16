@@ -7,18 +7,6 @@ import axiosInstance from "@/lib/axios-request";
 import { UrlConstants } from "@/constants/endpoints";
 import type { T_Categories } from "@/pages/categories/service/service";
 
-export type T_ProductBatch = {
-  id: string;
-  batchNumber: string;
-  costPrice: number;
-  price: number;
-  quantity: number;
-  productId: string;
-  active: boolean;
-  createdAt: string;
-  updatedAt: string;
-};
-
 export type T_Products = {
   id: string;
   name: string;
@@ -27,12 +15,13 @@ export type T_Products = {
   /** lucide icon slug used when the product has no picture. */
   icon?: string | null;
   active: boolean;
-  // Price and stock live on the product's batches; the backend aggregates
-  // them (active batches only) so the billing screen can read them directly.
+  /** Selling price and stock live directly on the item. */
   price: number;
+  costPrice: number;
   quantity: number;
+  discountType?: "Exact" | "Percentage" | null;
+  discount?: number | null;
   category: T_Categories;
-  batches: T_ProductBatch[];
   createdAt: string;
   updatedAt: string;
 };
@@ -45,12 +34,12 @@ export type T_ProductsByCategory = {
   icon?: string | null;
   active: boolean;
   price: number;
+  costPrice: number;
   quantity: number;
   categoryId: string;
   createdAt: string;
   updatedAt: string;
   category: T_Categories;
-  batches: T_ProductBatch[];
 };
 
 export const getAllProducts = async (args: {

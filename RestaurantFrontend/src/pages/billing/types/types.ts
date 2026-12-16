@@ -1,14 +1,12 @@
 export type T_DiscountType = "Percentage" | "Exact";
 
 /**
- * A product as the billing screen sees it.
+ * A product as the order / billing picker sees it.
  *
- * Price and stock live on the batches, not on the product: the backend
- * aggregates the batches into `price`/`quantity` and the billing screen
- * picks the batch it sells from.
+ * Price and stock live directly on the product row.
  */
 export type T_CategoryRef = { id?: string; name: string };
-export type T_ProductsWithBatches = {
+export type T_PickerProduct = {
   id: string;
   name: string;
   shortName: string;
@@ -20,28 +18,11 @@ export type T_ProductsWithBatches = {
   quantity: number;
   categoryId?: string;
   category?: T_CategoryRef;
-  batches: {
-    id: string;
-    batchNumber: string;
-    price: number;
-    quantity: number;
-  }[];
 };
 
 export type T_BillingItem = {
   productId: string;
   quantity: number;
-  /**
-   * Batch the units come from. Optional: when omitted the backend resolves
-   * the batch itself, drawing from the oldest stock first.
-   */
-  batchId?: string;
-  /**
-   * Batch number generated on the frontend when the product was selected.
-   * Sent so the server can prefer that batch; it falls back to resolving one
-   * when the number does not match a batch of the product.
-   */
-  batchNumber?: string;
 };
 
 export type T_ShowBillingItem = {
@@ -56,10 +37,6 @@ export type T_ShowBillingItem = {
   quantity: number;
   total?: number;
   stockQuantity: number;
-  /** Batch the units are drawn from, once the product has been selected. */
-  batchId?: string;
-  /** Human readable batch label shown in the cart. */
-  batchNumber?: string;
   /**
    * Discount that was applied to this line, either by an offer or manually.
    * Only populated when a live offer matched this product.
@@ -69,12 +46,6 @@ export type T_ShowBillingItem = {
   discountValue?: number;
   /** Name of the offer that discounted this line, when applicable. */
   offerName?: string;
-};
-
-export type T_CreateBillingData = {
-  discountType: T_DiscountType;
-  discount: number;
-  products: T_BillingItem[];
 };
 
 export type T_BillCategory = {
@@ -90,26 +61,16 @@ export type T_BillProduct = {
   category: T_BillCategory;
 };
 
-export type T_BillBatch = {
-  id: string;
-  batchNumber: string;
-  // Batch prices are Decimal columns on the backend, so they arrive as strings.
-  price: number | string;
-  quantity: number;
-};
-
 export type T_BillItem = {
   id: string;
   billId: string;
   productId: string;
-  batchId: string;
   quantity: number;
   unitPrice: number;
   total: number;
   createdAt: string;
   updatedAt: string;
   product: T_BillProduct;
-  batch: T_BillBatch;
 };
 
 export type T_BillUser = {

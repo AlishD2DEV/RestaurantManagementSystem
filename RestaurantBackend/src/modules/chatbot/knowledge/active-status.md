@@ -1,23 +1,23 @@
 # Active and inactive flags
 
-## Three levels: category, item, batch
+## Two levels: category and item
 
-Each level has its own `active` flag. "Sellable" means the row AND every ancestor above it are active: a batch sells only if the batch, its item and its category are all active.
+Each level has its own `active` flag. "Sellable" means the row AND its ancestor are active: an item sells only if the item and its category are both active.
 
 ## Deactivating never rewrites children
 
-Turning a category off does not change its items, and turning a item off does not change its batches. The children simply stop being sellable while the parent is off and come back exactly as they were when it is switched on again. This is deliberate: "inactive" is a switch, not a deletion.
+Turning a category off does not change its items. The children simply stop being sellable while the parent is off and come back exactly as they were when it is switched on again. This is deliberate: "inactive" is a switch, not a deletion.
 
 ## Two different filters
 
-- `active=true` on a list means "sellable only" — the row and all its ancestors active. This is what the billing screen uses.
+- `active=true` on a list means "sellable only" — the row and its category active. This is what the order / take-order screens use.
 - `status=active|inactive` on a management list filters on the row's OWN flag, so the Items page can show "inactive items" even if their category is also off.
 
 ## Where it shows up
 
-- Billing: only sellable items and batches can be added to a cart.
+- Take Order / Orders: only sellable items can be added to an order or bill.
 - Dashboard stock alerts: only sellable items are counted.
-- Item/batch/category lists: an "inactive" badge and a status filter.
+- Item/category lists: an "inactive" badge and a status filter.
 
 ## Deactivating vs deleting
 

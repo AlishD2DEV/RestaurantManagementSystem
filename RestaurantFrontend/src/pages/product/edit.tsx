@@ -45,6 +45,9 @@ const EditProduct = () => {
       name: "",
       shortName: "",
       categoryId: "",
+      price: 0,
+      costPrice: 0,
+      quantity: 0,
       image: "",
       icon: "",
       active: true,
@@ -77,6 +80,9 @@ const EditProduct = () => {
         name: p.name,
         shortName: p.shortName,
         categoryId: p.categoryId,
+        price: p.price,
+        costPrice: p.costPrice,
+        quantity: p.quantity,
         image: p.image ?? "",
         icon: p.icon ?? "",
         active: p.active,
@@ -113,7 +119,7 @@ const EditProduct = () => {
 
   return (
     <div className="p-5">
-      <title>Edit Item | Billing System</title>
+      <title>Edit Item | Restaurant Management</title>
       <PageHeader
         title="Edit Item"
         breadCrumbItems={[
@@ -183,6 +189,87 @@ const EditProduct = () => {
                         }))}
                         loading={categoriesQuery.isLoading}
                         placeholder="Select a category"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Selling Price</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        placeholder="Eg: 120"
+                        value={field.value}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value === "" ? 0 : Number(e.target.value),
+                          )
+                        }
+                        onBlur={field.onBlur}
+                        name={field.name}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="costPrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cost Price</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        placeholder="Eg: 80"
+                        value={field.value}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value === "" ? 0 : Number(e.target.value),
+                          )
+                        }
+                        onBlur={field.onBlur}
+                        name={field.name}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="quantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Stock Quantity</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        placeholder="Eg: 20"
+                        value={field.value}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value === "" ? 0 : Number(e.target.value),
+                          )
+                        }
+                        onBlur={field.onBlur}
+                        name={field.name}
                       />
                     </FormControl>
                     <FormMessage />

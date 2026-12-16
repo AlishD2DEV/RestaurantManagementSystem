@@ -42,6 +42,9 @@ const CreateProduct = () => {
       name: "",
       shortName: "",
       categoryId: "",
+      price: 0,
+      costPrice: 0,
+      quantity: 0,
       image: "",
       icon: "",
       active: true,
@@ -59,10 +62,10 @@ const CreateProduct = () => {
 
   const createProductMutation = useMutation({
     mutationFn: createProduct,
-    onSuccess: (res) => {
-      toast.success("Item created. Now add its first batch.");
+    onSuccess: () => {
+      toast.success("Item created.");
       qc.invalidateQueries({ queryKey: [QUERY_KEYS.PRODUCT_LIST] });
-      navigate(`/batch/create?productId=${res.data.id}`);
+      navigate("/product");
     },
     onError: (error: AxiosError<T_UseQueryError>) => {
       mapFieldsOnError(error, form.setError);
@@ -74,7 +77,7 @@ const CreateProduct = () => {
 
   return (
     <div className="p-4 sm:p-5">
-      <title>Create Item | Billing System</title>
+      <title>Create Item | Restaurant Management</title>
       <PageHeader
         title="Create Item"
         breadCrumbItems={[
@@ -142,6 +145,87 @@ const CreateProduct = () => {
                       loading={categoriesQuery.isLoading}
                       placeholder="Select a category"
                     />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Selling Price</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        placeholder="Eg: 120"
+                        value={field.value}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value === "" ? 0 : Number(e.target.value),
+                          )
+                        }
+                        onBlur={field.onBlur}
+                        name={field.name}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="costPrice"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cost Price</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        placeholder="Eg: 80"
+                        value={field.value}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value === "" ? 0 : Number(e.target.value),
+                          )
+                        }
+                        onBlur={field.onBlur}
+                        name={field.name}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="quantity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Stock Quantity</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min={0}
+                        placeholder="Eg: 20"
+                        value={field.value}
+                        onChange={(e) =>
+                          field.onChange(
+                            e.target.value === "" ? 0 : Number(e.target.value),
+                          )
+                        }
+                        onBlur={field.onBlur}
+                        name={field.name}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

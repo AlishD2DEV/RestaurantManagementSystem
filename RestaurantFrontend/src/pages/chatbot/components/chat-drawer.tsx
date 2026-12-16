@@ -60,10 +60,12 @@ import { AssistantAvatar } from "./assistant-avatar";
 import type { T_ChatLanguage, T_ChatMessage } from "../types/types";
 
 const SUGGESTIONS = [
+  "Which table earns the most?",
+  "Who is our best waiter?",
+  "What sells best in the evening?",
+  "When are our busiest hours?",
   "What's low on stock?",
-  "How do offers and discounts work?",
-  "What sold best this month?",
-  "Show my dashboard summary",
+  "Suggest offers from our sales",
 ];
 
 /** Compact markdown styles — the app has no typography plugin. */
@@ -304,14 +306,14 @@ export default function ChatDrawer() {
                     </EmptyMedia>
                     <EmptyTitle>Namaste! I'm Sous</EmptyTitle>
                     <EmptyDescription>
-                      Create many items from a pasted list, explain how
-                      billing and discounts work, or check stock, sales and
-                      dashboard numbers.
+                      Create items from a pasted list, explain how taking
+                      orders, tables, waiters and discounts work, or check
+                      stock, sales and dashboard numbers.
                     </EmptyDescription>
                   </EmptyHeader>
                   <p className="text-xs text-muted-foreground">
-                    Nothing is saved to your shop until you press Confirm on a
-                    proposal.
+                    Nothing is saved to your restaurant until you press Confirm
+                    on a proposal.
                   </p>
                 </Empty>
               </div>
@@ -423,7 +425,7 @@ export default function ChatDrawer() {
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   onKeyDown={onTextareaKeyDown}
-                  placeholder="Ask anything… (Enter to send, Shift+Enter for a new line)"
+                  placeholder="Ask about your restaurant… (Enter to send, Shift+Enter for a new line)"
                   aria-label="Chat message"
                   className="min-h-14 max-h-40"
                 />

@@ -16,7 +16,7 @@ A per-day series (default: the last 30 days) that can be grouped by day, week (w
 
 ## Profit and margin
 
-For each bill line: revenue is the line total, cost is the batch's cost price × quantity. Profit = revenue − cost, and margin = profit ÷ revenue × 100 (0 when there is no revenue). Only lines that still name their batch contribute cost.
+For each bill line: revenue is the line total, cost is the item's cost price × quantity. Profit = revenue − cost, and margin = profit ÷ revenue × 100 (0 when there is no revenue).
 
 ## Sales by category
 
@@ -28,15 +28,19 @@ Bill count and revenue bucketed by hour of the day (0–23, local time) — the 
 
 ## Seasonal items
 
-A item is "seasonal" when its sales concentrate in a few months; the months it sells most in are its season. Useful for deciding what to stock before a festival season.
+An item is "seasonal" when its sales concentrate in a few months; the months it sells most in are its season. Useful for deciding what to stock before a festival season.
 
 ## Stock alerts
 
-A sellable item (its own flag AND its category active) is flagged when its total stock across active batches is at or below 5 units. Out-of-stock items (0) are included — those are the strongest restock signal.
+A sellable item (its own flag AND its category active) is flagged when its stock quantity is at or below 5 units. Out-of-stock items (0) are included — those are the strongest restock signal.
 
 ## Best sellers
 
 Ranked by units sold (not revenue): the list answers "what moves off the shelf fastest", with revenue alongside. Ties are broken alphabetically.
+
+## Tables and waiters
+
+Table performance and waiter performance rank tables and waiters by revenue, bills, average bill value, orders, average service time and average turn time. The item daypart report splits item demand into morning, afternoon, evening and late-night.
 
 ## Currency
 

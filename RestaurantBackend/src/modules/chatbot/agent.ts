@@ -56,8 +56,6 @@ const TOOL_LABELS: Record<string, string> = {
   propose_update_category: "Preparing a category change…",
   propose_create_offer: "Preparing an offer proposal…",
   propose_update_offer: "Preparing an offer change…",
-  propose_add_batch: "Preparing a restock…",
-  propose_update_batch: "Preparing a batch change…",
 };
 
 const tools: T_OrTool[] = toolDefsAsJson([...readToolDefs, ...proposeToolDefs]);

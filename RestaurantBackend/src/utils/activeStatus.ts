@@ -2,7 +2,7 @@ import z from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 
 /**
- * Category -> Product -> Batch each carry an `active` flag.
+ * Category -> Product each carry an `active` flag.
  *
  * Deactivating a parent never rewrites its children: the children simply stop
  * being sellable while the parent is off, and come back exactly as they were
@@ -13,11 +13,6 @@ export const sellableProduct = {
   active: true,
   category: { active: true },
 } satisfies Prisma.ProductWhereInput;
-
-export const sellableBatch = {
-  active: true,
-  product: sellableProduct,
-} satisfies Prisma.BatchWhereInput;
 
 /** `?active=true|false` on a list endpoint. Anything else means "no filter". */
 export const parseActiveQuery = (value: unknown): boolean | undefined => {

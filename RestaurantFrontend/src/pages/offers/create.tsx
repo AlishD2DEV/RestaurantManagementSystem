@@ -64,7 +64,7 @@ const CreateOffer = () => {
 
   return (
     <div className="p-5">
-      <title>Create Offer | Billing System</title>
+      <title>Create Offer | Restaurant Management</title>
       <PageHeader
         title="Create Offer"
         breadCrumbItems={[

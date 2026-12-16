@@ -41,12 +41,15 @@ const TableCard = ({
   onOpen,
   onEdit,
   onDelete,
+  onBill,
 }: {
   table: T_DiningTable;
   canManage: boolean;
   onOpen: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** When provided, occupied tables get a Bill Table shortcut on the card. */
+  onBill?: () => void;
 }) => {
   const meta = STATUS_META[table.status];
   const order = table.activeOrder;
@@ -120,6 +123,20 @@ const TableCard = ({
             <p className="truncate text-[11px] text-muted-foreground">
               Waiter: {order.waiter.username}
             </p>
+          )}
+          {onBill && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="mt-2 h-8 w-full"
+              onClick={(e) => {
+                e.stopPropagation();
+                onBill();
+              }}
+            >
+              Bill Table
+            </Button>
           )}
         </div>
       ) : (

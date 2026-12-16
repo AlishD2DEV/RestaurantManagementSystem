@@ -50,7 +50,7 @@ const CreateCategory = () => {
 
   return (
     <div className="p-5">
-      <title>Create Category | Billing System</title>
+      <title>Create Category | Restaurant Management</title>
       <PageHeader
         title="Create Category"
         breadCrumbItems={[

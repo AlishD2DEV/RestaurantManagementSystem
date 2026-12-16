@@ -8,8 +8,6 @@ export const QUERY_KEYS = {
   PRODUCT: "product",
   BILL_LIST: "bills",
   TOTAL_SALES: "sales",
-  BATCHES_LIST: "batches",
-  BATCH: "batch",
   BEST_SELLERS: "bestsellers",
   LOW_STOCK: "lowstock",
   DASHBOARD_SUMMARY: "dashboard-summary",

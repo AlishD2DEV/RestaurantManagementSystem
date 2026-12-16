@@ -22,7 +22,6 @@ const orderInclude = {
   items: {
     include: {
       product: { select: { id: true, name: true, shortName: true, icon: true, image: true } },
-      batch: { select: { id: true, batchNumber: true } },
     },
   },
   table: { select: { id: true, number: true, capacity: true, status: true } },
@@ -242,7 +241,7 @@ export const OrderService = {
         await returnStock(
           tx,
           order.items.map((item) => ({
-            batchId: item.batchId,
+            productId: item.productId,
             quantity: item.quantity,
           })),
         );
@@ -310,7 +309,6 @@ export const OrderService = {
                 createMany: {
                   data: order.items.map((item) => ({
                     productId: item.productId,
-                    batchId: item.batchId,
                     quantity: item.quantity,
                     unitPrice: item.unitPrice,
                     total: item.total,
@@ -322,7 +320,6 @@ export const OrderService = {
               billItems: {
                 include: {
                   product: { include: { category: true } },
-                  batch: true,
                 },
               },
               user: { select: { id: true, username: true, email: true } },

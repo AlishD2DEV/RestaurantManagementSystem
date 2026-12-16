@@ -1,7 +1,6 @@
-import { generateBatchNumber } from "@/lib/billing";
 import type {
   T_BillingItem,
-  T_ProductsWithBatches,
+  T_PickerProduct,
   T_ShowBillingItem,
 } from "../types/types";
 import type { T_Offer } from "@/pages/offers/service/service";
@@ -19,40 +18,6 @@ export const isItemInCart = (
   } else {
     return false;
   }
-};
-
-/**
- * A sale draws from the oldest batch that still has stock. When there is none,
- * generate a batch number up front so the cart can show it without a second
- * round trip. The returned price is always the batch's price — never the
- * product aggregate — so what is quoted on screen matches what is charged.
- */
-export const resolveBatch = (
-  product: T_ProductsWithBatches,
-): {
-  batchId?: string;
-  batchNumber?: string;
-  price: number;
-  stockQuantity: number;
-} => {
-  const withStock = (product.batches ?? []).filter((batch) => batch.quantity > 0);
-  const chosen = withStock[0];
-
-  if (chosen) {
-    return {
-      batchId: chosen.id,
-      batchNumber: chosen.batchNumber,
-      price: chosen.price,
-      stockQuantity: chosen.quantity,
-    };
-  }
-
-  return {
-    batchId: undefined,
-    batchNumber: generateBatchNumber(product.batches ?? []),
-    price: product.price,
-    stockQuantity: 0,
-  };
 };
 
 export const round2 = (n: number): number => Math.round(n * 100) / 100;
@@ -97,7 +62,7 @@ export const isOfferLive = (offer: T_Offer): boolean =>
  * multiple offers match, the one with the largest discount value wins.
  */
 export const resolveBestOfferForProduct = (
-  product: T_ProductsWithBatches,
+  product: T_PickerProduct,
   offers: T_Offer[],
 ): T_Offer | null => {
   let best: T_Offer | null = null;

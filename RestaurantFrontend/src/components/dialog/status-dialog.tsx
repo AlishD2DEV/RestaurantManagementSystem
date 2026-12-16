@@ -31,7 +31,7 @@ type Props = {
     active: boolean;
   }) => Promise<{ message?: string }>;
   queryKeysToInvalidate?: QueryKey[];
-  /** e.g. "Category", "Item", "Batch" */
+  /** e.g. "Category", "Item" */
   itemName?: string;
   /** Extra line explaining what deactivating affects. */
   deactivateNote?: ReactNode;
@@ -82,9 +82,9 @@ const StatusDialog: FC<Props> = ({
         </DialogTitle>
         <p className="mt-3 mb-5 text-muted-foreground">
           {nextActive
-            ? `This ${itemName.toLowerCase()} will be available for billing again.`
+            ? `This ${itemName.toLowerCase()} will be available for ordering and billing again.`
             : (deactivateNote ??
-              `This ${itemName.toLowerCase()} will be hidden from billing until you activate it again.`)}
+              `This ${itemName.toLowerCase()} will be hidden from ordering and billing until you activate it again.`)}
         </p>
         <DialogFooter>
           <DialogClose asChild>

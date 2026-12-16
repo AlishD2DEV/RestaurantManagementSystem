@@ -30,15 +30,12 @@ const TYPE_LABELS: Record<string, string> = {
   update_category: "Update category",
   create_offer: "Create offer",
   update_offer: "Update offer",
-  add_batch: "Add batch (restock)",
-  update_batch: "Update batch",
 };
 
 /** Everything the app shows changes for, so a confirm updates it at once. */
 const INVALIDATE_KEYS = [
   QUERY_KEYS.PRODUCT_LIST,
   QUERY_KEYS.CATEGORY_LIST,
-  QUERY_KEYS.BATCHES_LIST,
   QUERY_KEYS.OFFER_LIST,
   QUERY_KEYS.DASHBOARD_SUMMARY,
   QUERY_KEYS.DASHBOARD_REVENUE_TREND,

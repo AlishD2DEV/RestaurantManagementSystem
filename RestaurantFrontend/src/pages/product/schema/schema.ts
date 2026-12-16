@@ -5,6 +5,15 @@ export const ProductSchema = z.object({
   name: z.string().min(1, "Name is required").max(100),
   shortName: z.string().min(1, "Short name is required").max(5),
   categoryId: z.string().min(1, "Category is required"),
+  price: z
+    .number({ message: "Selling price is required" })
+    .positive("Selling price must be positive"),
+  costPrice: z
+    .number({ message: "Cost price is required" })
+    .nonnegative("Cost price cannot be negative"),
+  quantity: z
+    .number({ message: "Quantity is required" })
+    .nonnegative("Quantity cannot be negative"),
   image: z.string().max(2048).nullable().optional(),
   /** lucide icon slug from the shared registry; shown when there's no image. */
   icon: z.string().max(64).nullable().optional(),

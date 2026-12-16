@@ -94,15 +94,14 @@ const Categories = () => {
         itemId={selected?.id ?? ""}
         nextActive={!selected?.active}
         onToggle={setCategoryStatus}
-        // A category switch changes what its products and batches can sell.
+        // A category switch changes what its items can sell.
         queryKeysToInvalidate={[
           [QUERY_KEYS.CATEGORY_LIST],
           [QUERY_KEYS.PRODUCT_LIST],
-          [QUERY_KEYS.BATCHES_LIST],
           [QUERY_KEYS.LOW_STOCK],
         ]}
         itemName="Category"
-        deactivateNote="All items and batches under this category will be hidden from billing until you activate it again. Their own status is not changed."
+        deactivateNote="All items under this category will be hidden from ordering and billing until you activate it again. Their own status is not changed."
       />
     </div>
   );

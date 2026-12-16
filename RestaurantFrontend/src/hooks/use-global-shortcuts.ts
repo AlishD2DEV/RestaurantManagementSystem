@@ -13,7 +13,7 @@ import {
  * with Alt + 1…7, and create a new record with Alt + N on a list page.
  *
  * They are ignored while the user is typing in a field, so a stray key never
- * throws away a half-filled form. Billing-only shortcuts live in useBilling.
+ * throws away a half-filled form.
  */
 export function useGlobalShortcuts() {
   const navigate = useNavigate();

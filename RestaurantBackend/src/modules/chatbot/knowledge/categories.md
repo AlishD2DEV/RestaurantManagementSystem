@@ -2,7 +2,7 @@
 
 ## What a category is
 
-Every item belongs to exactly one category (drinks, snacks, groceries…). Categories drive the billing screen's category tabs, the item list filters and the dashboard's sales-by-category chart.
+Every item belongs to exactly one category (drinks, snacks, groceries…). Categories drive the order / billing item picker's category tabs, the item list filters and the dashboard's sales-by-category chart.
 
 ## Rules
 
@@ -16,7 +16,7 @@ Each category has an active flag. Turning a category off does NOT delete or chan
 
 ## Creating and editing
 
-The Categories page (Alt+2) lists them; Alt+N opens the create form. A category can be renamed, recoded or switched off, and Sous can propose the same changes — always with a confirm step.
+The Categories page (Alt+7) lists them; Alt+N opens the create form. A category can be renamed, recoded or switched off, and Sous can propose the same changes — always with a confirm step.
 
 ## How Sous matches categories
 

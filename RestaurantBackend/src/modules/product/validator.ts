@@ -1,6 +1,12 @@
 import { PRODUCT_IMAGE_PATH } from "@/lib/upload";
 import z from "zod";
 
+/** Shared numeric rules for an item's price, cost and stock. */
+const priceField = (message: string) =>
+  z.number({ message }).nonnegative("Price cannot be negative");
+const quantityField = z
+  .number({ message: "Quantity is required" })
+  .nonnegative("Quantity cannot be negative");
 
 export const productCreateInputSchema = z.object({
   name: z
@@ -14,6 +20,16 @@ export const productCreateInputSchema = z.object({
   categoryId: z
     .string({ message: "Category ID is required" })
     .min(1, "Category ID is required"),
+  /// Selling price per unit, charged on bills and orders.
+  price: z
+    .number({ message: "Selling price is required" })
+    .positive("Selling price must be a positive number"),
+  /// Purchase / cost price per unit, used for profit reports.
+  costPrice: z
+    .number({ message: "Cost price is required" })
+    .nonnegative("Cost price cannot be negative"),
+  /// Units in stock. The form always sends this; defaults to 0.
+  quantity: quantityField.default(0),
   // The product's own discount, applied to its cart line at billing.
   // `null` clears an existing discount; omitting the field leaves it as it is.
   discountType: z
@@ -51,30 +67,20 @@ export const productCreateInputSchema = z.object({
     .optional(),
   // Omitted on create -> active; omitted on update -> left as it is.
   active: z.boolean({ message: "Active must be true or false" }).optional(),
-  batch: z
-    .object({
-      costPrice: z
-        .number({ message: "Cost price is required" })
-        .positive("Cost price must be a positive number"),
-      price: z
-        .number({ message: "Price is required" })
-        .positive("Price must be a positive number"),
-      // Quantity is stored as a Decimal (see Batch/BillItem columns) and is
-      // accepted with up to 2 decimal places.
-      quantity: z
-        .number({ message: "Quantity is required" })
-        .nonnegative("Quantity cannot be negative")
-        .default(0),
-    })
-    .optional(),
 });
 
-// Updates can't carry a batch (use the /batch endpoints for stock and prices).
-// The discount fields stay optional, so omitting them leaves a product's
-// discount untouched.
-export const productUpdateInputSchema = productCreateInputSchema.omit({
-  batch: true,
-});
+// Updates may change price, cost and stock too; all three stay optional so
+// partial edits (e.g. from the assistant) leave the other fields untouched.
+export const productUpdateInputSchema = productCreateInputSchema
+  .omit({ price: true, costPrice: true, quantity: true })
+  .extend({
+    price: z
+      .number()
+      .positive("Selling price must be a positive number")
+      .optional(),
+    costPrice: priceField("Invalid cost price").optional(),
+    quantity: quantityField.optional(),
+  });
 
 export type T_ProductCreateInput = z.infer<typeof productCreateInputSchema>;
 export type T_ProductUpdateInput = z.infer<typeof productUpdateInputSchema>;

@@ -19,7 +19,6 @@ export type T_OrderItem = {
   id: string;
   orderId: string;
   productId: string;
-  batchId: string;
   quantity: number;
   unitPrice: number;
   total: number;
@@ -31,7 +30,6 @@ export type T_OrderItem = {
     icon?: string | null;
     image?: string | null;
   };
-  batch: { id: string; batchNumber: string };
 };
 
 export type T_Order = {

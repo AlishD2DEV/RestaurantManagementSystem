@@ -73,7 +73,7 @@ const UpdateCategory = () => {
 
   return (
     <div className="p-5">
-      <title>Update Category | Billing System</title>
+      <title>Update Category | Restaurant Management</title>
       <PageHeader
         title="Update Category"
         breadCrumbItems={[

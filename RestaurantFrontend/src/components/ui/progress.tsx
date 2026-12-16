@@ -14,7 +14,7 @@ import { getProfitAndMargin } from "@/pages/dashboard/service/service";
 /**
  * Gross profit and margin.
  *
- * The cost price lives on the batch a sale came from, so this is the real
+ * The cost price lives on the item itself, so this is the real
  * margin, not the bill total minus a guessed cost.
  */
 export function ProfitMarginCard() {
@@ -35,7 +35,7 @@ export function ProfitMarginCard() {
         <CardTitle>Profit &amp; Margin</CardTitle>
         <CardDescription>
           <span className="hidden @[540px]/card:block">
-            Gross profit after the batch cost price
+            Gross profit after item cost price
           </span>
           <span className="@[540px]/card:hidden">Gross profit</span>
         </CardDescription>

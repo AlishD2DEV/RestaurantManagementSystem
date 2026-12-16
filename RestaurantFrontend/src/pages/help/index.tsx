@@ -81,7 +81,7 @@ const Help = () => {
 
       <p className="px-0 pb-6 text-xs text-muted-foreground lg:px-8">
         Shortcuts are paused while you are typing in a field, so they never
-        interrupt your entry. Press Esc in the billing search box to leave it.
+        interrupt your entry. Press Esc in the item search box to leave it.
       </p>
     </div>
   );

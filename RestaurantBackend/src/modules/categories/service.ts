@@ -114,7 +114,7 @@ export const CategoryService = {
     }
   },
 
-  // Switch a category on/off. Its products and batches are left untouched;
+  // Switch a category on/off. Its products are left untouched;
   // they just stop being sellable while the category is inactive.
   setStatus: async (id: string, userId: string, requested?: boolean) => {
     const category = await prismaMain.category.findFirst({

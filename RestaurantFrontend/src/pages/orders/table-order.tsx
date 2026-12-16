@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { toast } from "sonner";
@@ -108,14 +108,16 @@ const ORDER_QUERY_KEYS = [
 ];
 
 /**
- * The order screen for one table: the reused POS product picker on the left,
+ * The order screen for one table: the shared item picker on the left,
  * the table's open order + the staged cart on the right, and the status /
  * payment actions along the top. Every transition stamps its time server-side.
  */
 const TableOrder = () => {
   const { tableId = "" } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const autoPayOpened = useRef(false);
 
   const [payOpen, setPayOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -148,6 +150,29 @@ const TableOrder = () => {
 
   const elapsed = useElapsed(order?.orderedAt);
 
+  const canPayFromQuery =
+    !!order &&
+    !order.paidAt &&
+    order.status !== "CANCELLED" &&
+    order.items.length > 0;
+
+  // Bill Table opens /order/:tableId?pay=1 — pop the Pay dialog once the
+  // order is loaded and actually payable.
+  useEffect(() => {
+    if (
+      searchParams.get("pay") === "1" &&
+      canPayFromQuery &&
+      !autoPayOpened.current
+    ) {
+      autoPayOpened.current = true;
+      setPayOpen(true);
+    }
+  }, [searchParams, canPayFromQuery]);
+
+  useEffect(() => {
+    autoPayOpened.current = false;
+  }, [tableId]);
+
   if (isLoading) {
     return (
       <div className="flex min-h-0 flex-col gap-3 p-3 h-[calc(100dvh-65px)]">
@@ -169,9 +194,9 @@ const TableOrder = () => {
             type="button"
             variant="outline"
             className="mt-3"
-            onClick={() => navigate("/tables")}
+            onClick={() => navigate("/take-order")}
           >
-            Back to tables
+            Back to take order
           </Button>
         </div>
       </div>
@@ -207,8 +232,8 @@ const TableOrder = () => {
           variant="ghost"
           size="icon"
           className="size-8"
-          aria-label="Back to tables"
-          onClick={() => navigate("/tables")}
+          aria-label="Back to take order"
+          onClick={() => navigate("/take-order")}
         >
           <ArrowLeftIcon className="size-4" />
         </Button>

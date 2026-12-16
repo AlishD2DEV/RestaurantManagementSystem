@@ -83,7 +83,7 @@ export function NavUser({
               <DropdownMenuItem>
                 <CreditCardIcon
                 />
-                Billing
+                Orders
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <BellIcon
